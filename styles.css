@@ -555,3 +555,12 @@ body:not(.reader-mode) main { display: block; min-height: 0; overflow: visible; 
   body.reader-mode { height: 100svh; height: 100dvh; }
   body.reader-mode .topbar { flex-shrink: 0; }
 }
+
+ 
+/* Keep passage controls and search visible while the verses scroll. */
+body.reader-mode .reader-card { overflow: visible; }
+body.reader-mode .reader-sticky-controls { position: sticky; top: 0; z-index: 12; background: var(--reader-page-bg); box-shadow: 0 7px 12px rgba(34, 55, 40, .07); }
+body.reader-mode .reader-sticky-controls .reader-toolbar { background: linear-gradient(180deg, rgba(251, 250, 245, .98), rgba(255, 254, 250, .96)); }
+body.reader-mode .reader-sticky-controls .reader-settings { background: #f7f8f2; }
+body.reader-mode .reader-sticky-controls .search-row { background: rgba(250, 250, 246, .98); }
+body.reader-mode .reader-sticky-controls .search-results { background: #f9f8f3; }
