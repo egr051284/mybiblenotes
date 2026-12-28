@@ -21,9 +21,11 @@ a { color: inherit; }
 .page-shell { max-width: 1200px; margin: 0 auto; padding: 0 44px; }
 .topbar { height: 82px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(34, 54, 45, .1); }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
-.brand-mark { width: 38px; height: 38px; display: block; border: 2px solid #fffefa; border-radius: 50%; object-fit: cover; object-position: center; box-shadow: 0 0 0 1px rgba(36, 83, 68, .26), 0 4px 13px rgba(37, 77, 64, .2); animation: logo-glow 3.4s ease-in-out infinite; }
+.brand-mark { width: 58px; height: 58px; flex: 0 0 58px; display: block; border: 2px solid #fffefa; border-radius: 50%; object-fit: cover; object-position: center; box-shadow: 0 0 0 1px rgba(36, 83, 68, .26), 0 4px 13px rgba(37, 77, 64, .2); animation: logo-glow 3.4s ease-in-out infinite, logo-float 4.8s ease-in-out infinite; }
 @keyframes logo-glow { 0%, 100% { box-shadow: 0 0 0 1px rgba(36, 83, 68, .26), 0 4px 13px rgba(37, 77, 64, .18); } 50% { box-shadow: 0 0 0 4px rgba(189, 139, 69, .13), 0 5px 18px rgba(37, 77, 64, .25); } }
-.brand-name, .footer-brand { font-family: "Playfair Display", serif; font-size: 24px; font-weight: 700; letter-spacing: -.7px; }
+.brand-name { color: var(--green-dark); font-family: "Playfair Display", serif; font-size: 17px; font-weight: 700; line-height: 1.12; letter-spacing: -.35px; }
+@keyframes logo-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.footer-brand { color: #536457; font-family: "Playfair Display", serif; font-size: 14px; font-weight: 700; }
 .brand-period { color: var(--gold); }
 .topbar-note { display: flex; gap: 9px; align-items: center; color: #6d756e; font-size: 12px; }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #73917a; }
@@ -169,7 +171,11 @@ select { border: 0; background: transparent; color: var(--ink); font-weight: 600
 
 @media (max-width: 760px) {
   .page-shell { padding: 0 18px; }
-  .topbar { height: 68px; }
+  .topbar { height: auto; min-height: 68px; flex-wrap: wrap; gap: 8px; padding: 9px 0; }
+  .brand { gap: 9px; }
+  .brand-mark { width: 50px; height: 50px; flex-basis: 50px; }
+  .brand-name { font-size: 13px; }
+  .topbar-nav { width: 100%; justify-content: flex-end; }
   .topbar-note { font-size: 10px; }
   .top-nav-button { padding: 8px 9px; font-size: 10px; }
   .hero { padding: 50px 0 30px; }
