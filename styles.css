@@ -507,3 +507,27 @@ button:active { transform: translateY(1px) scale(.98); }
 @media (max-width: 760px) {
   .brand-mark { width: 225px; height: 64px; flex-basis: 225px; }
 }
+
+ 
+/* Compact music and volume controls keep the reader area open. */
+.topbar-tools { display: flex; align-items: center; gap: 12px; }
+.mini-audio-controls { position: relative; display: inline-flex; align-items: center; gap: 5px; }
+.mini-audio-button, .mini-volume-button { display: grid; width: 31px; height: 31px; place-items: center; padding: 0; border: 1px solid rgba(53, 93, 67, .19); border-radius: 50%; background: rgba(255, 254, 250, .84); color: #315d43; box-shadow: 0 2px 7px rgba(42, 71, 48, .06); transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease; }
+.mini-audio-button:hover, .mini-volume-button:hover { transform: translateY(-1px); border-color: rgba(53, 93, 67, .38); background: #fffefa; }
+.mini-audio-button.is-playing { background: #e7f0e5; color: #286047; box-shadow: 0 0 0 3px rgba(84, 135, 94, .1); }
+.audio-icon-play { font-size: 15px; line-height: 1; }
+.audio-icon-pause { display: none; font-size: 13px; line-height: 1; }
+.mini-audio-button.is-playing .audio-icon-play { display: none; }
+.mini-audio-button.is-playing .audio-icon-pause { display: block; }
+.mini-volume-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mini-volume-button[aria-expanded="true"] { background: #f0f4ed; }
+.mini-volume-slider { position: absolute; z-index: 30; top: 39px; right: 0; width: 110px; height: 30px; padding: 5px 9px; border: 1px solid #dfe6dd; border-radius: 9px; background: #fffefa; box-shadow: 0 8px 20px rgba(30, 52, 37, .13); accent-color: #54815b; }
+.mini-volume-slider[hidden] { display: none; }
+.sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+.site-signature { width: 100%; margin-top: -10px; color: #a0a99e; font-family: "DM Sans", sans-serif; font-size: 9px; letter-spacing: 1.5px; text-align: right; opacity: .72; }
+.brand-mark { mix-blend-mode: multiply; background: transparent; }
+@media (max-width: 760px) {
+  .topbar-tools { width: 100%; justify-content: flex-end; gap: 10px; }
+  .language-picker { width: auto; }
+  .site-signature { margin-top: -5px; }
+}
