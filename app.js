@@ -19,6 +19,7 @@ let activeSessionId = null;
 let saveTimer = null;
 let markups = { bookmarks: [], highlights: {} };
 let language = localStorage.getItem("salita-language-v1") || "fil";
+let readerPreferences = { theme: "classic", fontSize: 15, width: "wide" };
 
 const uiText = {
   fil: {
@@ -27,6 +28,8 @@ const uiText = {
     heroDescription: "Ihambing ang King James Version at Ang Dating Biblia, verse by verse.",
     bookLabel: "AKLAT", chapterLabel: "KABANATA", viewBoth: "Magkatabi", viewKjv: "KJV", viewTagalog: "Tagalog",
     viewBothTitle: "Ipakita ang dalawang salin", viewKjvTitle: "King James Version lang", viewTagalogTitle: "Ang Dating Biblia lang",
+    readingSettings: "Ayos ng basa", pageTheme: "KULAY NG PAHINA", themeClassic: "Klasiko", themePaper: "Papel", themeGarden: "Luntian", themeNight: "Gabi",
+    fontSize: "LAKI NG LETRA", readingWidth: "LAPAD NG TEKSTO", widthWide: "Maluwag", widthNarrow: "Makitid", readingProgress: "PAG-UNLAD SA KABANATA",
     searchPlaceholder: "Maghanap ng salita o talata…", searchHint: "Puwede rin ang “John 3:16”", searchButton: "Hanapin",
     verseNumbering: "Ang mga talata ay ipinapakita ayon sa verse numbering ng source text.",
     notesEyebrow: "PERSONAL NA TALÂ · MEETING NOTES", notesTitle: "Aking notebook.",
@@ -61,6 +64,8 @@ const uiText = {
     readerEyebrow: "BIBLE · READER", heroTitle: "Read side by side.",
     heroDescription: "Compare the King James Version and Ang Dating Biblia, verse by verse.",
     bookLabel: "BOOK", chapterLabel: "CHAPTER", viewBoth: "Side by side", viewKjv: "KJV", viewTagalog: "Tagalog",
+    readingSettings: "Reading layout", pageTheme: "PAGE COLOR", themeClassic: "Classic", themePaper: "Paper", themeGarden: "Green", themeNight: "Night",
+    fontSize: "FONT SIZE", readingWidth: "TEXT WIDTH", widthWide: "Comfortable", widthNarrow: "Narrow", readingProgress: "CHAPTER PROGRESS",
     searchPlaceholder: "Search a word or verse…", searchHint: "Try “John 3:16”", searchButton: "Search",
     verseNumbering: "Verses follow the numbering in the source text.",
     notesEyebrow: "PERSONAL JOURNAL · MEETING NOTES", notesTitle: "My notebook.",
@@ -105,6 +110,7 @@ function applyLanguage() {
   document.querySelector("#language-select").value = language;
   document.title = "My Personal Notebook";
   if (books.length) renderPassage();
+  updateReadingProgress();
   renderSessionList();
   renderNotePreview();
   renderBookmarks();
@@ -211,6 +217,7 @@ function renderPassage() {
 
   verseCount.textContent = language === "en" ? `${chapter.length.toLocaleString()} verses · ${book.n} ${chapterIndex + 1}` : `${chapter.length.toLocaleString()} talata · ${book.n} ${chapterIndex + 1}`;
   updateLocation();
+  requestAnimationFrame(updateReadingProgress);
 }
 
 function makeVerseCell(number, text, extraClass) {
@@ -403,6 +410,18 @@ function initNotebook() {
   } catch (error) {
     console.warn("Could not read saved bookmarks or highlights", error);
   }
+  try {
+    const savedPreferences = JSON.parse(localStorage.getItem("salita-reader-preferences-v1") || "{}");
+    if (savedPreferences && typeof savedPreferences === "object") {
+      readerPreferences = {
+        theme: ["classic", "paper", "garden", "night"].includes(savedPreferences.theme) ? savedPreferences.theme : "classic",
+        fontSize: Math.min(22, Math.max(14, Number(savedPreferences.fontSize) || 15)),
+        width: savedPreferences.width === "narrow" ? "narrow" : "wide"
+      };
+    }
+  } catch (error) {
+    console.warn("Could not read saved reading preferences", error);
+  }
   document.querySelector("#reader-tab").addEventListener("click", () => setAppView("reader"));
   document.querySelector("#bookmarks-tab").addEventListener("click", () => setAppView("bookmarks"));
   document.querySelector("#notes-tab").addEventListener("click", () => setAppView("notes"));
@@ -421,10 +440,80 @@ function initNotebook() {
     localStorage.setItem("salita-language-v1", language);
     applyLanguage();
   });
+  initReaderSettings();
   applyLanguage();
   renderSessionList();
   renderBookmarks();
   if (sessions.length) openSession(sessions[0].id);
+}
+
+function initReaderSettings() {
+  const toggle = document.querySelector("#reader-settings-toggle");
+  const panel = document.querySelector("#reader-settings");
+  const fontRange = document.querySelector("#font-size-range");
+  const widthSelect = document.querySelector("#reading-width");
+  toggle.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute("aria-expanded", String(!panel.hidden));
+  });
+  document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+    button.addEventListener("click", () => {
+      readerPreferences.theme = button.dataset.themeChoice;
+      saveReaderPreferences();
+    });
+  });
+  fontRange.addEventListener("input", () => {
+    readerPreferences.fontSize = Number(fontRange.value);
+    saveReaderPreferences();
+  });
+  document.querySelector("#font-smaller").addEventListener("click", () => {
+    fontRange.value = String(Math.max(Number(fontRange.min), Number(fontRange.value) - 1));
+    readerPreferences.fontSize = Number(fontRange.value);
+    saveReaderPreferences();
+  });
+  document.querySelector("#font-larger").addEventListener("click", () => {
+    fontRange.value = String(Math.min(Number(fontRange.max), Number(fontRange.value) + 1));
+    readerPreferences.fontSize = Number(fontRange.value);
+    saveReaderPreferences();
+  });
+  widthSelect.addEventListener("change", () => {
+    readerPreferences.width = widthSelect.value;
+    saveReaderPreferences();
+  });
+  window.addEventListener("scroll", updateReadingProgress, { passive: true });
+  window.addEventListener("resize", updateReadingProgress);
+  applyReaderPreferences();
+}
+
+function saveReaderPreferences() {
+  localStorage.setItem("salita-reader-preferences-v1", JSON.stringify(readerPreferences));
+  applyReaderPreferences();
+}
+
+function applyReaderPreferences() {
+  const card = document.querySelector("#reader-card");
+  if (!card) return;
+  card.dataset.readerTheme = readerPreferences.theme;
+  card.dataset.readerWidth = readerPreferences.width;
+  card.style.setProperty("--reader-font-size", `${readerPreferences.fontSize}px`);
+  document.querySelector("#font-size-range").value = String(readerPreferences.fontSize);
+  document.querySelector("#font-size-output").textContent = `${readerPreferences.fontSize} px`;
+  document.querySelector("#reading-width").value = readerPreferences.width;
+  document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === readerPreferences.theme));
+  });
+}
+
+function updateReadingProgress() {
+  const bar = document.querySelector("#reading-progress-bar");
+  const output = document.querySelector("#reading-progress-value");
+  const passage = document.querySelector("#verses");
+  if (!bar || !output || !passage || !passage.children.length) return;
+  const rect = passage.getBoundingClientRect();
+  const percent = Math.max(0, Math.min(100, Math.round(((window.innerHeight * 0.55 - rect.top) / Math.max(1, rect.height)) * 100)));
+  bar.style.width = `${percent}%`;
+  output.textContent = `${percent}%`;
+  document.querySelector(".reading-progress").setAttribute("aria-valuenow", String(percent));
 }
 
 function setAppView(viewName) {
