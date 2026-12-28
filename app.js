@@ -14,6 +14,9 @@ let bookIndex = 0;
 let chapterIndex = 0;
 let view = "both";
 let searchTimer = null;
+let sessions = [];
+let activeSessionId = null;
+let saveTimer = null;
 
 async function loadBible() {
   try {
@@ -35,6 +38,7 @@ async function loadBible() {
     restoreLocation();
     populateChapters();
     renderPassage();
+    renderNotePreview();
   } catch (error) {
     versesElement.innerHTML = `<p class="error-message">Hindi ma-load ang teksto ng Bibliya. I-refresh ang page para subukang muli.</p>`;
     console.error(error);
@@ -282,4 +286,198 @@ searchInput.addEventListener("input", () => {
 });
 
 loadBible();
+
+function initNotebook() {
+  try {
+    sessions = JSON.parse(localStorage.getItem("salita-notes-v1") || "[]");
+    if (!Array.isArray(sessions)) sessions = [];
+  } catch (error) {
+    sessions = [];
+    console.warn("Could not read saved notes", error);
+  }
+  document.querySelector("#reader-tab").addEventListener("click", () => setAppView("reader"));
+  document.querySelector("#notes-tab").addEventListener("click", () => setAppView("notes"));
+  document.querySelector("#new-session").addEventListener("click", createSession);
+  document.querySelector("#empty-new-session").addEventListener("click", createSession);
+  document.querySelector("#session-search").addEventListener("input", renderSessionList);
+  document.querySelector("#note-title").addEventListener("input", updateActiveNote);
+  document.querySelector("#note-date").addEventListener("change", updateActiveNote);
+  document.querySelector("#note-body").addEventListener("input", () => {
+    updateActiveNote();
+    renderNotePreview();
+  });
+  document.querySelector("#delete-session").addEventListener("click", deleteActiveSession);
+  renderSessionList();
+  if (sessions.length) openSession(sessions[0].id);
+}
+
+function setAppView(viewName) {
+  const showNotes = viewName === "notes";
+  document.querySelector("#reader-view").hidden = showNotes;
+  document.querySelector("#notebook-view").hidden = !showNotes;
+  document.querySelector("#reader-tab").classList.toggle("active", !showNotes);
+  document.querySelector("#reader-tab").setAttribute("aria-pressed", String(!showNotes));
+  document.querySelector("#notes-tab").classList.toggle("active", showNotes);
+  document.querySelector("#notes-tab").setAttribute("aria-pressed", String(showNotes));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function persistSessions() {
+  try {
+    localStorage.setItem("salita-notes-v1", JSON.stringify(sessions));
+    const status = document.querySelector("#save-status");
+    if (status) status.textContent = "Naka-save sa device na ito";
+  } catch (error) {
+    const status = document.querySelector("#save-status");
+    if (status) status.textContent = "Hindi na-save · maaaring puno ang browser storage";
+  }
+}
+
+function createSession() {
+  const date = new Date();
+  const id = `${date.getTime()}-${Math.random().toString(36).slice(2, 7)}`;
+  const session = { id, title: "Bagong session", date: localDateString(date), body: "", updatedAt: date.getTime() };
+  sessions.unshift(session);
+  persistSessions();
+  renderSessionList();
+  openSession(id);
+  setAppView("notes");
+  document.querySelector("#note-title").focus();
+  document.querySelector("#note-title").select();
+}
+
+function localDateString(date) {
+  const offset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function openSession(id) {
+  activeSessionId = id;
+  const session = sessions.find((item) => item.id === id);
+  const empty = document.querySelector("#empty-notebook");
+  const fields = document.querySelector("#note-fields");
+  if (!session) {
+    empty.hidden = false;
+    fields.hidden = true;
+    renderSessionList();
+    return;
+  }
+  empty.hidden = true;
+  fields.hidden = false;
+  document.querySelector("#note-title").value = session.title || "";
+  document.querySelector("#note-date").value = session.date || "";
+  document.querySelector("#note-body").value = session.body || "";
+  renderSessionList();
+  renderNotePreview();
+}
+
+function updateActiveNote() {
+  const session = sessions.find((item) => item.id === activeSessionId);
+  if (!session) return;
+  session.title = document.querySelector("#note-title").value.trim() || "Walang pamagat";
+  session.date = document.querySelector("#note-date").value;
+  session.body = document.querySelector("#note-body").value;
+  session.updatedAt = Date.now();
+  document.querySelector("#save-status").textContent = "Sine-save…";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    persistSessions();
+    renderSessionList();
+  }, 180);
+}
+
+function deleteActiveSession() {
+  if (!activeSessionId) return;
+  sessions = sessions.filter((session) => session.id !== activeSessionId);
+  activeSessionId = null;
+  persistSessions();
+  renderSessionList();
+  openSession(sessions[0]?.id);
+}
+
+function renderSessionList() {
+  const list = document.querySelector("#session-list");
+  if (!list) return;
+  list.replaceChildren();
+  const query = document.querySelector("#session-search").value.trim().toLocaleLowerCase();
+  const visible = sessions.filter((session) => !query || `${session.title} ${session.body}`.toLocaleLowerCase().includes(query));
+  if (!visible.length) {
+    const message = document.createElement("p");
+    message.className = "session-list-empty";
+    message.textContent = sessions.length ? "Walang tugmang note." : "Wala pang session note.";
+    list.append(message);
+    return;
+  }
+  for (const session of visible) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `session-item${session.id === activeSessionId ? " selected" : ""}`;
+    const title = document.createElement("strong");
+    title.textContent = session.title || "Walang pamagat";
+    const date = document.createElement("span");
+    date.textContent = session.date ? new Date(`${session.date}T12:00:00`).toLocaleDateString("fil-PH", { year: "numeric", month: "short", day: "numeric" }) : "Walang petsa";
+    const excerpt = document.createElement("small");
+    excerpt.textContent = (session.body || "Wala pang laman").replace(/\s+/g, " ").slice(0, 70);
+    button.append(title, date, excerpt);
+    button.addEventListener("click", () => openSession(session.id));
+    list.append(button);
+  }
+}
+
+function referencePattern() {
+  if (!books.length) return null;
+  const names = books.map((book) => book.n).sort((a, b) => b.length - a.length).map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return new RegExp(`(?<![\\p{L}\\p{N}])(${names.join("|")})\\s+(\\d+):(\\d+)(?:-(\\d+))?(?!\\d)`, "giu");
+}
+
+function renderNotePreview() {
+  const preview = document.querySelector("#note-preview");
+  if (!preview) return;
+  preview.replaceChildren();
+  const body = document.querySelector("#note-body").value;
+  const pattern = referencePattern();
+  if (!body.trim()) {
+    const message = document.createElement("p");
+    message.className = "preview-empty";
+    message.textContent = "Lalabas dito ang talata kapag naglagay ka ng reference gaya ng Genesis 1:1.";
+    preview.append(message);
+    return;
+  }
+  if (!pattern) return;
+  const matches = [...body.matchAll(pattern)].slice(0, 40);
+  let count = 0;
+  for (const match of matches) {
+    const book = books.find((item) => item.n.toLocaleLowerCase() === match[1].toLocaleLowerCase());
+    const chapterNumber = Number(match[2]);
+    const firstVerse = Number(match[3]);
+    const lastVerse = Number(match[4] || match[3]);
+    const chapter = book?.c[chapterNumber - 1];
+    if (!chapter || firstVerse < 1 || lastVerse < firstVerse || lastVerse - firstVerse > 19 || lastVerse > chapter.length) continue;
+    for (let verseNumber = firstVerse; verseNumber <= lastVerse; verseNumber++) {
+      const quote = document.createElement("blockquote");
+      quote.className = "note-verse-quote";
+      const reference = document.createElement("strong");
+      reference.textContent = `${book.n} ${chapterNumber}:${verseNumber}`;
+      const text = document.createElement("p");
+      text.textContent = chapter[verseNumber - 1][1];
+      quote.append(reference, text);
+      preview.append(quote);
+      count++;
+    }
+  }
+  if (!count) {
+    const message = document.createElement("p");
+    message.className = "preview-empty";
+    message.textContent = "Wala pang makilalang reference. Subukan ang buong pangalan gaya ng Genesis 1:1.";
+    preview.append(message);
+  }
+  if (matches.length > 40) {
+    const message = document.createElement("p");
+    message.className = "preview-empty";
+    message.textContent = "Unang 40 reference lang ang ipinapakita sa preview.";
+    preview.append(message);
+  }
+}
+
+initNotebook();
 
