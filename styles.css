@@ -475,3 +475,26 @@ button:active { transform: translateY(1px) scale(.98); }
   .app-view:not([hidden]) { animation: none; }
   .verse-row, .bookmark-card, .session-item, button, a { transition: none; }
 }
+
+ 
+.ambient-music-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 12px 0 14px; padding: 15px 19px; border: 1px solid rgba(117, 151, 115, .27); border-radius: 13px; background: linear-gradient(110deg, rgba(255,254,250,.96), rgba(238,245,234,.94) 58%, rgba(250,246,234,.96)); box-shadow: 0 8px 24px rgba(37, 74, 48, .07), inset 0 1px rgba(255,255,255,.85); }
+.ambient-music-copy { min-width: 0; display: flex; align-items: center; gap: 13px; }
+.ambient-music-icon { display: grid; flex: 0 0 43px; width: 43px; height: 43px; place-items: center; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; background: linear-gradient(145deg, #2d6a4d, #7c9a6b); color: #fffdf3; font-size: 23px; box-shadow: 0 5px 13px rgba(45, 89, 59, .18); }
+.ambient-music-copy .eyebrow { margin: 0 0 3px; font-size: 8px; }
+.ambient-music-copy h2 { margin: 0; color: #244c38; font-family: "Playfair Display", serif; font-size: 17px; font-weight: 600; }
+.ambient-music-copy p:last-child { margin: 4px 0 0; color: #79857a; font-size: 10px; line-height: 1.45; }
+.ambient-music-controls { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; }
+.ambient-music-toggle { display: inline-flex; align-items: center; gap: 8px; min-width: 102px; justify-content: center; padding: 9px 13px; border: 1px solid #285641; border-radius: 8px; background: linear-gradient(135deg, #286047, #3f7857); color: white; box-shadow: 0 4px 11px rgba(40, 96, 71, .18); font-size: 11px; font-weight: 700; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+.ambient-music-toggle:hover { transform: translateY(-1px); box-shadow: 0 7px 16px rgba(40, 96, 71, .24); }
+.ambient-music-toggle.is-playing { background: linear-gradient(135deg, #805e33, #b18749); border-color: #987344; }
+.ambient-play-icon { font-size: 9px; }
+.ambient-music-toggle.is-playing .ambient-play-icon { font-size: 12px; }
+.ambient-volume-label { color: #889187; font-size: 8px; font-weight: 700; letter-spacing: .9px; }
+.ambient-music-controls input[type="range"] { width: 82px; accent-color: #628b68; }
+.ambient-music-status { min-width: 112px; color: #899187; font-size: 9px; }
+@media (max-width: 760px) {
+  .ambient-music-card { align-items: flex-start; flex-direction: column; gap: 13px; padding: 14px; }
+  .ambient-music-controls { width: 100%; flex-wrap: wrap; gap: 9px; }
+  .ambient-music-status { flex: 1; text-align: right; }
+}
+@media (prefers-reduced-motion: reduce) { .ambient-music-toggle { transition: none; } }
