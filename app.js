@@ -785,6 +785,8 @@ let ambientAudioContext = null;
 let ambientMasterGain = null;
 let ambientVoices = [];
 let ambientTimer = null;
+let ambientPluckTimer = null;
+let ambientPluckIndex = 0;
 let ambientSuspendTimer = null;
 let ambientChordIndex = -1;
 let ambientActive = false;
@@ -815,10 +817,10 @@ function releaseAmbientVoices() {
 function playAmbientChord() {
   if (!ambientAudioContext || !ambientActive) return;
   const chords = [
-    [130.81, 196.00, 261.63, 293.66],
-    [98.00, 146.83, 196.00, 246.94],
-    [110.00, 164.81, 220.00, 261.63],
-    [87.31, 130.81, 174.61, 220.00]
+    [261.63, 329.63, 392.00, 523.25],
+    [196.00, 246.94, 293.66, 392.00],
+    [174.61, 261.63, 349.23, 440.00],
+    [196.00, 261.63, 329.63, 392.00]
   ];
   releaseAmbientVoices();
   ambientChordIndex = (ambientChordIndex + 1) % chords.length;
@@ -829,12 +831,30 @@ function playAmbientChord() {
     oscillator.type = "sine";
     oscillator.frequency.value = frequency;
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.055, now + 2.2);
+    gain.gain.exponentialRampToValueAtTime(0.032, now + 2.2);
     oscillator.connect(gain);
     gain.connect(ambientMasterGain);
     oscillator.start(now);
     ambientVoices.push({ oscillator, gain });
   }
+}
+
+function playAmbientPluck() {
+  if (!ambientAudioContext || !ambientActive) return;
+  const notes = [523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25];
+  const now = ambientAudioContext.currentTime;
+  const oscillator = ambientAudioContext.createOscillator();
+  const gain = ambientAudioContext.createGain();
+  oscillator.type = "sine";
+  oscillator.frequency.value = notes[ambientPluckIndex % notes.length];
+  ambientPluckIndex += 1;
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.075, now + 0.035);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+  oscillator.connect(gain);
+  gain.connect(ambientMasterGain);
+  oscillator.start(now);
+  oscillator.stop(now + 1.1);
 }
 
 async function startAmbientMusic() {
@@ -854,9 +874,13 @@ async function startAmbientMusic() {
     ambientMasterGain.gain.setTargetAtTime(Number(document.querySelector("#ambient-music-volume").value) / 100, ambientAudioContext.currentTime, 0.25);
     ambientActive = true;
     ambientChordIndex = -1;
+    ambientPluckIndex = 0;
     playAmbientChord();
+    playAmbientPluck();
     clearInterval(ambientTimer);
-    ambientTimer = setInterval(playAmbientChord, 8200);
+    clearInterval(ambientPluckTimer);
+    ambientTimer = setInterval(playAmbientChord, 7360);
+    ambientPluckTimer = setInterval(playAmbientPluck, 920);
     updateAmbientLabels();
   } catch {
     ambientActive = false;
@@ -867,7 +891,9 @@ async function startAmbientMusic() {
 function stopAmbientMusic() {
   ambientActive = false;
   clearInterval(ambientTimer);
+  clearInterval(ambientPluckTimer);
   ambientTimer = null;
+  ambientPluckTimer = null;
   releaseAmbientVoices();
   updateAmbientLabels();
   if (ambientAudioContext) {
