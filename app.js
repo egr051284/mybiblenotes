@@ -24,6 +24,7 @@ let readerPreferences = { theme: "classic", fontSize: 15, width: "wide" };
 const uiText = {
   fil: {
     navBible: "Bibliya", navBookmarks: "Mga bookmark", navNotes: "Aking notebook", languageLabel: "WIKA",
+    musicEyebrow: "PAMPABALANG TUNOG", musicTitle: "Mahinang instrumental", musicDescription: "Orihinal at banayad na himig para sa pagbabasa. Hindi ito awtomatikong tutugtog.", musicPlay: "Patugtugin", musicPause: "Ihinto", musicReady: "Naka-off · pindutin para tumugtog", musicPlaying: "Tumutugtog nang mahina", musicVolume: "LAKAS", musicUnavailable: "Hindi suportado ang audio sa browser na ito", musicError: "Hindi maumpisahan ang audio",
     readerEyebrow: "BIBLIYA · BIBLE READER", heroTitle: "Basahin nang magkasabay.",
     heroDescription: "Ihambing ang King James Version at Ang Dating Biblia, verse by verse.",
     bookLabel: "AKLAT", chapterLabel: "KABANATA", viewBoth: "Magkatabi", viewKjv: "KJV", viewTagalog: "Tagalog",
@@ -63,6 +64,7 @@ const uiText = {
   },
   en: {
     navBible: "Bible", navBookmarks: "Bookmarks", navNotes: "My notebook", languageLabel: "LANGUAGE",
+    musicEyebrow: "READING AMBIENCE", musicTitle: "Soft instrumental", musicDescription: "A gentle original soundscape for reading. It will not start automatically.", musicPlay: "Play", musicPause: "Stop", musicReady: "Off · press to play", musicPlaying: "Playing softly", musicVolume: "VOLUME", musicUnavailable: "Audio is not supported in this browser", musicError: "Could not start the audio",
     readerEyebrow: "BIBLE · READER", heroTitle: "Read side by side.",
     heroDescription: "Compare the King James Version and Ang Dating Biblia, verse by verse.",
     bookLabel: "BOOK", chapterLabel: "CHAPTER", viewBoth: "Side by side", viewKjv: "KJV", viewTagalog: "Tagalog",
@@ -777,6 +779,109 @@ function renderNotePreview() {
     preview.append(message);
   }
 }
+
+let ambientAudioContext = null;
+let ambientMasterGain = null;
+let ambientVoices = [];
+let ambientTimer = null;
+let ambientSuspendTimer = null;
+let ambientChordIndex = -1;
+let ambientActive = false;
+
+function updateAmbientLabels() {
+  const button = document.querySelector("#ambient-music-toggle");
+  const buttonLabel = document.querySelector("#ambient-music-toggle-label");
+  const status = document.querySelector("#ambient-music-status");
+  if (!button || !buttonLabel || !status) return;
+  button.setAttribute("aria-pressed", String(ambientActive));
+  buttonLabel.textContent = t(ambientActive ? "musicPause" : "musicPlay");
+  button.setAttribute("aria-label", t(ambientActive ? "musicPause" : "musicPlay"));
+  status.textContent = t(ambientActive ? "musicPlaying" : "musicReady");
+  button.classList.toggle("is-playing", ambientActive);
+}
+
+function releaseAmbientVoices() {
+  if (!ambientAudioContext) return;
+  const now = ambientAudioContext.currentTime;
+  for (const voice of ambientVoices) {
+    voice.gain.gain.cancelScheduledValues(now);
+    voice.gain.gain.setTargetAtTime(0, now, 0.45);
+    try { voice.oscillator.stop(now + 1.8); } catch {}
+  }
+  ambientVoices = [];
+}
+
+function playAmbientChord() {
+  if (!ambientAudioContext || !ambientActive) return;
+  const chords = [
+    [130.81, 196.00, 261.63, 293.66],
+    [98.00, 146.83, 196.00, 246.94],
+    [110.00, 164.81, 220.00, 261.63],
+    [87.31, 130.81, 174.61, 220.00]
+  ];
+  releaseAmbientVoices();
+  ambientChordIndex = (ambientChordIndex + 1) % chords.length;
+  const now = ambientAudioContext.currentTime;
+  for (const frequency of chords[ambientChordIndex]) {
+    const oscillator = ambientAudioContext.createOscillator();
+    const gain = ambientAudioContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.055, now + 2.2);
+    oscillator.connect(gain);
+    gain.connect(ambientMasterGain);
+    oscillator.start(now);
+    ambientVoices.push({ oscillator, gain });
+  }
+}
+
+async function startAmbientMusic() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) {
+    document.querySelector("#ambient-music-status").textContent = t("musicUnavailable");
+    return;
+  }
+  try {
+    if (ambientSuspendTimer) clearTimeout(ambientSuspendTimer);
+    ambientAudioContext ||= new AudioContextClass();
+    ambientMasterGain ||= ambientAudioContext.createGain();
+    if (!ambientMasterGain.numberOfOutputs) ambientMasterGain.connect(ambientAudioContext.destination);
+    await ambientAudioContext.resume();
+    ambientMasterGain.gain.setTargetAtTime(Number(document.querySelector("#ambient-music-volume").value) / 100, ambientAudioContext.currentTime, 0.25);
+    ambientActive = true;
+    ambientChordIndex = -1;
+    playAmbientChord();
+    clearInterval(ambientTimer);
+    ambientTimer = setInterval(playAmbientChord, 8200);
+    updateAmbientLabels();
+  } catch {
+    ambientActive = false;
+    document.querySelector("#ambient-music-status").textContent = t("musicError");
+    updateAmbientLabels();
+  }
+}
+
+function stopAmbientMusic() {
+  ambientActive = false;
+  clearInterval(ambientTimer);
+  ambientTimer = null;
+  releaseAmbientVoices();
+  updateAmbientLabels();
+  if (ambientAudioContext) {
+    ambientSuspendTimer = setTimeout(() => ambientAudioContext?.suspend(), 1900);
+  }
+}
+
+document.querySelector("#ambient-music-toggle")?.addEventListener("click", () => {
+  if (ambientActive) stopAmbientMusic();
+  else startAmbientMusic();
+});
+document.querySelector("#ambient-music-volume")?.addEventListener("input", (event) => {
+  if (ambientMasterGain && ambientAudioContext) {
+    ambientMasterGain.gain.setTargetAtTime(Number(event.currentTarget.value) / 100, ambientAudioContext.currentTime, 0.08);
+  }
+});
 
 initNotebook();
 
