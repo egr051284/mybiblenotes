@@ -443,6 +443,7 @@ function initNotebook() {
     language = event.target.value;
     localStorage.setItem("salita-language-v1", language);
     applyLanguage();
+    updateAmbientLabels();
   });
   initReaderSettings();
   applyLanguage();
@@ -845,8 +846,10 @@ async function startAmbientMusic() {
   try {
     if (ambientSuspendTimer) clearTimeout(ambientSuspendTimer);
     ambientAudioContext ||= new AudioContextClass();
-    ambientMasterGain ||= ambientAudioContext.createGain();
-    if (!ambientMasterGain.numberOfOutputs) ambientMasterGain.connect(ambientAudioContext.destination);
+    if (!ambientMasterGain) {
+      ambientMasterGain = ambientAudioContext.createGain();
+      ambientMasterGain.connect(ambientAudioContext.destination);
+    }
     await ambientAudioContext.resume();
     ambientMasterGain.gain.setTargetAtTime(Number(document.querySelector("#ambient-music-volume").value) / 100, ambientAudioContext.currentTime, 0.25);
     ambientActive = true;
@@ -858,7 +861,6 @@ async function startAmbientMusic() {
   } catch {
     ambientActive = false;
     document.querySelector("#ambient-music-status").textContent = t("musicError");
-    updateAmbientLabels();
   }
 }
 
