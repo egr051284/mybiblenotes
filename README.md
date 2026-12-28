@@ -8,6 +8,8 @@ A static bilingual Bible reader for the King James Version and Ang Dating Biblia
 - Display KJV and Tagalog side by side, or show one translation at a time.
 - Search both translations and jump to references such as `John 3:16`.
 - Share a chapter using its URL fragment, for example `#Genesis-1`.
+- Bookmark verses and apply a soft color highlight while reading.
+- Review bookmarked verses on their own page and jump back into a chapter.
 - Keep meeting/session notes in a private notebook stored in the browser on the current device.
 - Show Ang Dating Biblia verse text automatically in the note preview for references such as `Genesis 1:1` or `Psalm 23:1-3`.
 
@@ -20,7 +22,7 @@ The bundled Bible data contains 66 books, 1,189 chapters, and 31,102 aligned ver
 
 ## Notebook privacy
 
-Notebook notes are saved in browser local storage on the device where they are written. They are not uploaded to the GitHub repository or synced to another device. Clearing browser site data can remove saved notes, so export or back up anything important separately.
+Notebook notes, bookmarks, and highlights are saved in browser local storage on the device where they are written. They are not uploaded to the GitHub repository or synced to another device. Clearing browser site data can remove them, so export or back up anything important separately.
 
 ## Deploy
 
