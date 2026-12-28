@@ -22,19 +22,20 @@
           <span class="brand-name">Members Church of<br />God International</span>
         </a>
         <nav class="topbar-nav" aria-label="Mga pahina">
-          <button class="top-nav-button active" id="reader-tab" type="button" aria-pressed="true">Bibliya</button>
-          <button class="top-nav-button" id="bookmarks-tab" type="button" aria-pressed="false">Mga bookmark</button>
-          <button class="top-nav-button" id="notes-tab" type="button" aria-pressed="false">Aking notebook</button>
+          <button class="top-nav-button active" id="reader-tab" type="button" aria-pressed="true" data-i18n="navBible">Bibliya</button>
+          <button class="top-nav-button" id="bookmarks-tab" type="button" aria-pressed="false" data-i18n="navBookmarks">Mga bookmark</button>
+          <button class="top-nav-button" id="notes-tab" type="button" aria-pressed="false" data-i18n="navNotes">Aking notebook</button>
         </nav>
+        <label class="language-picker"><span data-i18n="languageLabel">WIKA</span><select id="language-select" aria-label="Piliin ang wika"><option value="fil">Filipino</option><option value="en">English</option></select></label>
       </header>
 
       <main>
       <section id="reader-view" class="app-view">
         <section class="hero">
           <div class="hero-copy">
-            <p class="eyebrow">BIBLIYA · BIBLE READER</p>
-            <h1>Basahin nang<br /><em>magkasabay.</em></h1>
-            <p class="hero-description">Ihambing ang King James Version at Ang Dating Biblia, verse by verse.</p>
+            <p class="eyebrow" data-i18n="readerEyebrow">BIBLIYA · BIBLE READER</p>
+            <h1 data-i18n="heroTitle">Basahin nang magkasabay.</h1>
+            <p class="hero-description" data-i18n="heroDescription">Ihambing ang King James Version at Ang Dating Biblia, verse by verse.</p>
           </div>
           <div class="hero-ornament" aria-hidden="true">
             <span class="ornament-rule"></span>
@@ -46,23 +47,23 @@
         <section class="reader-card" aria-label="Bible reader">
           <div class="reader-toolbar">
             <div class="passage-picker">
-              <label class="control-label" for="book-select">AKLAT</label>
+              <label class="control-label" for="book-select" data-i18n="bookLabel">AKLAT</label>
               <select id="book-select" aria-label="Pumili ng aklat"></select>
-              <label class="control-label chapter-label" for="chapter-select">KABANATA</label>
+              <label class="control-label chapter-label" for="chapter-select" data-i18n="chapterLabel">KABANATA</label>
               <select id="chapter-select" aria-label="Pumili ng kabanata"></select>
             </div>
             <div class="view-switch" role="group" aria-label="Ayos ng mga salin">
-              <button class="view-button active" data-view="both" aria-pressed="true" title="Ipakita ang dalawang salin">Magkatabi</button>
-              <button class="view-button" data-view="kjv" aria-pressed="false" title="King James Version lang">KJV</button>
-              <button class="view-button" data-view="tl" aria-pressed="false" title="Ang Dating Biblia lang">Tagalog</button>
+              <button class="view-button active" data-view="both" aria-pressed="true" title="Ipakita ang dalawang salin" data-i18n="viewBoth" data-i18n-title="viewBothTitle">Magkatabi</button>
+              <button class="view-button" data-view="kjv" aria-pressed="false" title="King James Version lang" data-i18n="viewKjv" data-i18n-title="viewKjvTitle">KJV</button>
+              <button class="view-button" data-view="tl" aria-pressed="false" title="Ang Dating Biblia lang" data-i18n="viewTagalog" data-i18n-title="viewTagalogTitle">Tagalog</button>
             </div>
           </div>
 
           <form class="search-row" id="search-form" role="search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
-            <input id="search-input" type="search" placeholder="Maghanap ng salita o talata…" autocomplete="off" aria-label="Maghanap sa dalawang salin" />
-            <span class="search-hint">Puwede rin ang “John 3:16”</span>
-            <button class="search-button" type="submit">Hanapin</button>
+            <input id="search-input" type="search" placeholder="Maghanap ng salita o talata…" autocomplete="off" aria-label="Maghanap sa dalawang salin" data-i18n-placeholder="searchPlaceholder" />
+            <span class="search-hint" data-i18n="searchHint">Puwede rin ang “John 3:16”</span>
+            <button class="search-button" type="submit" data-i18n="searchButton">Hanapin</button>
           </form>
 
           <div id="search-results" class="search-results" hidden></div>
@@ -83,41 +84,41 @@
             <div class="translation-heading"><span class="translation-dot tagalog-dot"></span><span>Ang Dating Biblia</span><small>1905</small></div>
           </div>
           <div id="verses" class="verses" aria-live="polite"></div>
-          <div class="reader-footer"><span id="verse-count"></span><span>Ang mga talata ay ipinapakita ayon sa verse numbering ng source text.</span></div>
+          <div class="reader-footer"><span id="verse-count"></span><span data-i18n="verseNumbering">Ang mga talata ay ipinapakita ayon sa verse numbering ng source text.</span></div>
         </section>
       </section>
       <section id="notebook-view" class="app-view notebook-view" hidden aria-label="Aking notebook">
         <div class="notebook-heading">
-          <p class="eyebrow">PERSONAL NA TALÂ · MEETING NOTES</p>
-          <h1>Aking <em>notebook.</em></h1>
-          <p class="hero-description">Itala ang mga paksa, aral, at talatang nabanggit sa session.</p>
+          <p class="eyebrow" data-i18n="notesEyebrow">PERSONAL NA TALÂ · MEETING NOTES</p>
+          <h1 data-i18n="notesTitle">Aking notebook.</h1>
+          <p class="hero-description" data-i18n="notesDescription">Itala ang mga paksa, aral, at talatang nabanggit sa session.</p>
         </div>
         <div class="notebook-layout">
           <aside class="session-panel">
-            <div class="session-panel-head"><h2>Mga session</h2><button id="new-session" class="new-session-button" type="button">+ Bagong note</button></div>
-            <label class="session-search-label" for="session-search">HANAPIN SA MGA NOTE</label>
-            <input id="session-search" class="session-search" type="search" placeholder="Pamagat o laman…" />
+            <div class="session-panel-head"><h2 data-i18n="sessionsTitle">Mga session</h2><button id="new-session" class="new-session-button" type="button" data-i18n="newNote">+ Bagong note</button></div>
+            <label class="session-search-label" for="session-search" data-i18n="searchNotesLabel">HANAPIN SA MGA NOTE</label>
+            <input id="session-search" class="session-search" type="search" placeholder="Pamagat o laman…" data-i18n-placeholder="searchNotesPlaceholder" />
             <div id="session-list" class="session-list"></div>
           </aside>
           <section class="note-editor" aria-label="Editor ng note">
-            <div id="empty-notebook" class="empty-notebook"><span>✎</span><h2>Simulan ang iyong tala</h2><p>Pumili ng session o gumawa ng bagong note. Isulat ang reference gaya ng <strong>Genesis 1:1</strong> para makita rito ang talata mula sa Ang Dating Biblia.</p><button class="new-session-button" id="empty-new-session" type="button">+ Gumawa ng session note</button></div>
+            <div id="empty-notebook" class="empty-notebook"><span>✎</span><h2 data-i18n="emptyNotesTitle">Simulan ang iyong tala</h2><p data-i18n="emptyNotesDescription">Pumili ng session o gumawa ng bagong note. Isulat ang reference gaya ng Genesis 1:1 para makita rito ang talata mula sa Ang Dating Biblia.</p><button class="new-session-button" id="empty-new-session" type="button" data-i18n="emptyNewNote">+ Gumawa ng session note</button></div>
             <div id="note-fields" hidden>
-              <div class="note-title-row"><input id="note-title" class="note-title" type="text" maxlength="100" placeholder="Pamagat ng session" aria-label="Pamagat ng session" /><button id="delete-session" class="delete-session" type="button">Burahin</button></div>
-              <div class="note-meta-row"><label for="note-date">PETSA</label><input id="note-date" type="date" /><span id="save-status" role="status">Naka-save sa device na ito</span></div>
-              <label class="note-body-label" for="note-body">MGA TALA</label>
-              <textarea id="note-body" class="note-body" placeholder="Isulat ang mga napag-usapan…&#10;&#10;Halimbawa:&#10;Genesis 1:1 — aral tungkol sa pasimula ng lahat ng bagay."></textarea>
-              <div class="verse-preview-head"><span class="live-dot"></span><h2>Mga talatang nakita sa note</h2><span>Live preview · Ang Dating Biblia</span></div>
+              <div class="note-title-row"><input id="note-title" class="note-title" type="text" maxlength="100" placeholder="Pamagat ng session" aria-label="Pamagat ng session" data-i18n-placeholder="noteTitlePlaceholder" /><button id="delete-session" class="delete-session" type="button" data-i18n="deleteNote">Burahin</button></div>
+              <div class="note-meta-row"><label for="note-date" data-i18n="dateLabel">PETSA</label><input id="note-date" type="date" /><span id="save-status" role="status">Naka-save sa device na ito</span></div>
+              <label class="note-body-label" for="note-body" data-i18n="noteBodyLabel">MGA TALA</label>
+              <textarea id="note-body" class="note-body" placeholder="Isulat ang mga napag-usapan…&#10;&#10;Halimbawa:&#10;Genesis 1:1 — aral tungkol sa pasimula ng lahat ng bagay." data-i18n-placeholder="noteBodyPlaceholder"></textarea>
+              <div class="verse-preview-head"><span class="live-dot"></span><h2 data-i18n="versePreviewTitle">Mga talatang nakita sa note</h2><span data-i18n="versePreviewSubtitle">Live preview · Ang Dating Biblia</span></div>
               <div id="note-preview" class="note-preview"><p class="preview-empty">Lalabas dito ang talata kapag naglagay ka ng reference gaya ng Genesis 1:1.</p></div>
             </div>
           </section>
         </div>
-        <p class="notebook-storage-note">Pribado sa browser na ito · awtomatikong sine-save sa device na ginagamit mo</p>
+        <p class="notebook-storage-note" data-i18n="storageNotice">Pribado sa browser na ito · awtomatikong sine-save sa device na ginagamit mo</p>
       </section>
       <section id="bookmarks-view" class="app-view notebook-view" hidden aria-label="Mga bookmark">
         <div class="notebook-heading">
-          <p class="eyebrow">AKLATAN · MGA NAKA-IPIT NA TALATA</p>
-          <h1>Mga <em>bookmark.</em></h1>
-          <p class="hero-description">Madaling balikan ang mga talatang minarkahan mo habang nagbabasa.</p>
+          <p class="eyebrow" data-i18n="bookmarksEyebrow">AKLATAN · MGA NAKA-IPIT NA TALATA</p>
+          <h1 data-i18n="bookmarksTitle">Mga bookmark.</h1>
+          <p class="hero-description" data-i18n="bookmarksDescription">Madaling balikan ang mga talatang minarkahan mo habang nagbabasa.</p>
         </div>
         <div id="bookmark-list" class="bookmark-list"></div>
       </section>
@@ -125,8 +126,8 @@
 
       <footer class="site-footer">
         <div class="footer-brand">Members Church of God International</div>
-        <p>Mga salin: <a href="https://www.gutenberg.org/ebooks/10" target="_blank" rel="noreferrer">KJV, Project Gutenberg</a> · <a href="https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=TagAngBiblia" target="_blank" rel="noreferrer">Ang Dating Biblia 1905, CrossWire</a></p>
-        <p class="footer-note">Public-domain text editions. Ginawa para sa personal na pagbabasa at paghahambing.</p>
+        <p><span data-i18n="translationsLabel">Mga salin:</span> <a href="https://www.gutenberg.org/ebooks/10" target="_blank" rel="noreferrer">KJV, Project Gutenberg</a> · <a href="https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=TagAngBiblia" target="_blank" rel="noreferrer">Ang Dating Biblia 1905, CrossWire</a></p>
+        <p class="footer-note" data-i18n="footerNote">Public-domain text editions. Ginawa para sa personal na pagbabasa at paghahambing.</p>
       </footer>
     </div>
   </body>
