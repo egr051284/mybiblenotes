@@ -18,6 +18,97 @@ let sessions = [];
 let activeSessionId = null;
 let saveTimer = null;
 let markups = { bookmarks: [], highlights: {} };
+let language = localStorage.getItem("salita-language-v1") || "fil";
+
+const uiText = {
+  fil: {
+    navBible: "Bibliya", navBookmarks: "Mga bookmark", navNotes: "Aking notebook", languageLabel: "WIKA",
+    readerEyebrow: "BIBLIYA · BIBLE READER", heroTitle: "Basahin nang magkasabay.",
+    heroDescription: "Ihambing ang King James Version at Ang Dating Biblia, verse by verse.",
+    bookLabel: "AKLAT", chapterLabel: "KABANATA", viewBoth: "Magkatabi", viewKjv: "KJV", viewTagalog: "Tagalog",
+    viewBothTitle: "Ipakita ang dalawang salin", viewKjvTitle: "King James Version lang", viewTagalogTitle: "Ang Dating Biblia lang",
+    searchPlaceholder: "Maghanap ng salita o talata…", searchHint: "Puwede rin ang “John 3:16”", searchButton: "Hanapin",
+    verseNumbering: "Ang mga talata ay ipinapakita ayon sa verse numbering ng source text.",
+    notesEyebrow: "PERSONAL NA TALÂ · MEETING NOTES", notesTitle: "Aking notebook.",
+    notesDescription: "Itala ang mga paksa, aral, at talatang nabanggit sa session.", sessionsTitle: "Mga session",
+    newNote: "+ Bagong note", searchNotesLabel: "HANAPIN SA MGA NOTE", searchNotesPlaceholder: "Pamagat o laman…",
+    emptyNotesTitle: "Simulan ang iyong tala", emptyNotesDescription: "Pumili ng session o gumawa ng bagong note. Isulat ang reference gaya ng Genesis 1:1 para makita rito ang talata mula sa Ang Dating Biblia.",
+    emptyNewNote: "+ Gumawa ng session note", noteTitlePlaceholder: "Pamagat ng session", deleteNote: "Burahin",
+    dateLabel: "PETSA", noteBodyLabel: "MGA TALA",
+    noteBodyPlaceholder: "Isulat ang mga napag-usapan…\n\nHalimbawa:\nGenesis 1:1 — aral tungkol sa pasimula ng lahat ng bagay.",
+    versePreviewTitle: "Mga talatang nakita sa note", versePreviewSubtitle: "Live preview · Ang Dating Biblia",
+    storageNotice: "Pribado sa browser na ito · awtomatikong sine-save sa device na ginagamit mo",
+    bookmarksEyebrow: "AKLATAN · MGA NAKA-IPIT NA TALATA", bookmarksTitle: "Mga bookmark.",
+    bookmarksDescription: "Madaling balikan ang mga talatang minarkahan mo habang nagbabasa.",
+    translationsLabel: "Mga salin:", footerNote: "Public-domain text editions. Ginawa para sa personal na pagbabasa at paghahambing.",
+    oldTestament: "LUMANG TIPAN · OLD TESTAMENT", newTestament: "BAGONG TIPAN · NEW TESTAMENT",
+    noResults: "Walang nahanap", results: "resulta", firstResults: "unang", close: "Isara",
+    searchEmptyHint: "Subukan ang ibang salita o reference gaya ng Genesis 1:1.",
+    noSessions: "Wala pang session note.", noMatchingNote: "Walang tugmang note.", noContent: "Wala pang laman",
+    newSessionTitle: "Bagong session", untitled: "Walang pamagat", savedHere: "Naka-save sa device na ito",
+    saving: "Sine-save…", storageFull: "Hindi na-save · maaaring puno ang browser storage",
+    previewEmpty: "Lalabas dito ang talata kapag naglagay ka ng reference gaya ng Genesis 1:1.",
+    previewNoReference: "Wala pang makilalang reference. Subukan ang buong pangalan gaya ng Genesis 1:1.",
+    previewLimit: "Unang 40 reference lang ang ipinapakita sa preview.", bookmarkEmptyTitle: "Wala pang bookmark",
+    bookmarkEmptyDescription: "Pindutin ang bituin sa tabi ng talata habang nagbabasa para madali mo itong mabalikan.",
+    removeBookmark: "Alisin", bookmarkRemoveTitle: "Alisin sa mga bookmark", bookmarkAddTitle: "I-bookmark ang talatang ito",
+    highlightTitle: "Piliin ang kulay ng highlight", highlightActive: "✦ Markado", highlightInactive: "✧ Highlight",
+    colorYellow: "Dilaw", colorGreen: "Luntian", colorPurple: "Lila", colorBlue: "Asul",
+    bibleLoadError: "Hindi ma-load ang teksto ng Bibliya. I-refresh ang page para subukang muli."
+  },
+  en: {
+    navBible: "Bible", navBookmarks: "Bookmarks", navNotes: "My notebook", languageLabel: "LANGUAGE",
+    readerEyebrow: "BIBLE · READER", heroTitle: "Read side by side.",
+    heroDescription: "Compare the King James Version and Ang Dating Biblia, verse by verse.",
+    bookLabel: "BOOK", chapterLabel: "CHAPTER", viewBoth: "Side by side", viewKjv: "KJV", viewTagalog: "Tagalog",
+    searchPlaceholder: "Search a word or verse…", searchHint: "Try “John 3:16”", searchButton: "Search",
+    verseNumbering: "Verses follow the numbering in the source text.",
+    notesEyebrow: "PERSONAL JOURNAL · MEETING NOTES", notesTitle: "My notebook.",
+    notesDescription: "Record topics, lessons, and verses shared during a session.", sessionsTitle: "Sessions",
+    newNote: "+ New note", searchNotesLabel: "SEARCH YOUR NOTES", searchNotesPlaceholder: "Title or note text…",
+    emptyNotesTitle: "Start a note", emptyNotesDescription: "Choose a session or create a note. Type a reference like Genesis 1:1 to see its Ang Dating Biblia verse here.",
+    emptyNewNote: "+ Create a session note", noteTitlePlaceholder: "Session title", deleteNote: "Delete",
+    dateLabel: "DATE", noteBodyLabel: "NOTES",
+    noteBodyPlaceholder: "Write down what was discussed…\n\nExample:\nGenesis 1:1 — a lesson about the beginning of all things.",
+    versePreviewTitle: "Verses in this note", versePreviewSubtitle: "Live preview · Ang Dating Biblia",
+    storageNotice: "Private to this browser · saved automatically on this device",
+    bookmarksEyebrow: "LIBRARY · SAVED VERSES", bookmarksTitle: "Bookmarks.",
+    bookmarksDescription: "Return to verses you marked while reading.",
+    translationsLabel: "Translations:", footerNote: "Public-domain text editions. Made for personal reading and comparison.",
+    oldTestament: "OLD TESTAMENT", newTestament: "NEW TESTAMENT",
+    noResults: "No matches", results: "results", firstResults: "first", close: "Close",
+    searchEmptyHint: "Try another word or a reference such as Genesis 1:1.",
+    noSessions: "No session notes yet.", noMatchingNote: "No matching notes.", noContent: "No content yet",
+    newSessionTitle: "New session", untitled: "Untitled", savedHere: "Saved on this device",
+    saving: "Saving…", storageFull: "Could not save · browser storage may be full",
+    previewEmpty: "A verse will appear here when you add a reference such as Genesis 1:1.",
+    previewNoReference: "No recognized references yet. Try a full book name such as Genesis 1:1.",
+    previewLimit: "Only the first 40 references are shown in the preview.", bookmarkEmptyTitle: "No bookmarks yet",
+    bookmarkEmptyDescription: "Tap the star beside a verse while reading to save it here.",
+    removeBookmark: "Remove", bookmarkRemoveTitle: "Remove bookmark", bookmarkAddTitle: "Bookmark this verse",
+    highlightTitle: "Choose a highlight color", highlightActive: "✦ Highlighted", highlightInactive: "✧ Highlight",
+    colorYellow: "Yellow", colorGreen: "Green", colorPurple: "Purple", colorBlue: "Blue",
+    bibleLoadError: "The Bible text could not load. Refresh the page to try again."
+  }
+};
+
+function t(key) {
+  return uiText[language]?.[key] ?? uiText.fil[key] ?? key;
+}
+
+function applyLanguage() {
+  language = language === "en" ? "en" : "fil";
+  document.documentElement.lang = language === "en" ? "en" : "fil";
+  document.querySelectorAll("[data-i18n]").forEach((element) => { element.textContent = t(element.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => { element.placeholder = t(element.dataset.i18nPlaceholder); });
+  document.querySelectorAll("[data-i18n-title]").forEach((element) => { element.title = t(element.dataset.i18nTitle); });
+  document.querySelector("#language-select").value = language;
+  document.title = "My Personal Notebook";
+  if (books.length) renderPassage();
+  renderSessionList();
+  renderNotePreview();
+  renderBookmarks();
+}
 
 async function loadBible() {
   try {
@@ -42,7 +133,7 @@ async function loadBible() {
     renderNotePreview();
     renderBookmarks();
   } catch (error) {
-    versesElement.innerHTML = `<p class="error-message">Hindi ma-load ang teksto ng Bibliya. I-refresh ang page para subukang muli.</p>`;
+    versesElement.innerHTML = `<p class="error-message">${t("bibleLoadError")}</p>`;
     console.error(error);
   }
 }
@@ -96,7 +187,7 @@ function renderPassage() {
   const chapterNumber = document.createElement("span");
   chapterNumber.textContent = String(chapterIndex + 1);
   passageTitle.append(chapterNumber);
-  testamentLabel.textContent = book.t === "Old Testament" ? "LUMANG TIPAN · OLD TESTAMENT" : "BAGONG TIPAN · NEW TESTAMENT";
+  testamentLabel.textContent = book.t === "Old Testament" ? t("oldTestament") : t("newTestament");
   versesElement.className = `verses translation-${view}`;
   translationHeadings.className = `translation-headings heading-${view}`;
   versesElement.replaceChildren();
@@ -118,7 +209,7 @@ function renderPassage() {
     versesElement.append(row);
   });
 
-  verseCount.textContent = `${chapter.length} talata · ${book.n} ${chapterIndex + 1}`;
+  verseCount.textContent = language === "en" ? `${chapter.length.toLocaleString()} verses · ${book.n} ${chapterIndex + 1}` : `${chapter.length.toLocaleString()} talata · ${book.n} ${chapterIndex + 1}`;
   updateLocation();
 }
 
@@ -208,11 +299,11 @@ function renderSearchResults(results, totalMatches) {
   const top = document.createElement("div");
   top.className = "results-top";
   const label = document.createElement("span");
-  label.textContent = totalMatches === 0 ? "Walang nahanap" : `${totalMatches.toLocaleString()} resulta${totalMatches > results.length ? ` · unang ${results.length} lang ang ipinapakita` : ""}`;
+  label.textContent = totalMatches === 0 ? t("noResults") : `${totalMatches.toLocaleString()} ${t("results")}${totalMatches > results.length ? ` · ${t("firstResults")} ${results.length} ${language === "en" ? "shown" : "lang ang ipinapakita"}` : ""}`;
   const clear = document.createElement("button");
   clear.type = "button";
   clear.className = "clear-search";
-  clear.textContent = "Isara";
+  clear.textContent = t("close");
   clear.addEventListener("click", clearSearch);
   top.append(label, clear);
   searchResults.append(top);
@@ -220,7 +311,7 @@ function renderSearchResults(results, totalMatches) {
   if (results.length === 0) {
     const empty = document.createElement("div");
     empty.className = "no-results";
-    empty.textContent = "Subukan ang ibang salita o reference gaya ng Genesis 1:1.";
+    empty.textContent = t("searchEmptyHint");
     searchResults.append(empty);
     return;
   }
@@ -325,6 +416,12 @@ function initNotebook() {
     renderNotePreview();
   });
   document.querySelector("#delete-session").addEventListener("click", deleteActiveSession);
+  document.querySelector("#language-select").addEventListener("change", (event) => {
+    language = event.target.value;
+    localStorage.setItem("salita-language-v1", language);
+    applyLanguage();
+  });
+  applyLanguage();
   renderSessionList();
   renderBookmarks();
   if (sessions.length) openSession(sessions[0].id);
@@ -352,7 +449,7 @@ function makeVerseActions(reference, highlightColor) {
   bookmark.type = "button";
   bookmark.className = `verse-bookmark${markups.bookmarks.includes(reference) ? " saved" : ""}`;
   bookmark.textContent = markups.bookmarks.includes(reference) ? "★" : "☆";
-  bookmark.title = markups.bookmarks.includes(reference) ? "Alisin sa mga bookmark" : "I-bookmark ang talatang ito";
+  bookmark.title = markups.bookmarks.includes(reference) ? t("bookmarkRemoveTitle") : t("bookmarkAddTitle");
   bookmark.setAttribute("aria-label", bookmark.title);
   bookmark.addEventListener("click", () => {
     if (markups.bookmarks.includes(reference)) markups.bookmarks = markups.bookmarks.filter((item) => item !== reference);
@@ -364,8 +461,8 @@ function makeVerseActions(reference, highlightColor) {
   const highlight = document.createElement("select");
   highlight.className = `verse-highlight-select${highlightColor ? " active" : ""}`;
   highlight.setAttribute("aria-label", `I-highlight ang ${reference}`);
-  highlight.title = "Piliin ang kulay ng highlight";
-  highlight.innerHTML = `<option value="">${highlightColor ? "✦ Markado" : "✧ Highlight"}</option><option value="#fff0ad">Dilaw</option><option value="#d8edda">Luntian</option><option value="#e5def8">Lila</option><option value="#d9eafa">Asul</option>`;
+  highlight.title = t("highlightTitle");
+  highlight.innerHTML = `<option value="">${highlightColor ? t("highlightActive") : t("highlightInactive")}</option><option value="#fff0ad">${t("colorYellow")}</option><option value="#d8edda">${t("colorGreen")}</option><option value="#e5def8">${t("colorPurple")}</option><option value="#d9eafa">${t("colorBlue")}</option>`;
   if (highlightColor) highlight.value = highlightColor;
   highlight.addEventListener("change", () => {
     if (highlight.value) markups.highlights[reference] = highlight.value;
@@ -384,7 +481,13 @@ function renderBookmarks() {
   if (!markups.bookmarks.length) {
     const empty = document.createElement("div");
     empty.className = "bookmark-empty";
-    empty.innerHTML = "<span>☆</span><h2>Wala pang bookmark</h2><p>Pindutin ang bituin sa tabi ng talata habang nagbabasa para madali mo itong mabalikan.</p>";
+      const icon = document.createElement("span");
+      icon.textContent = "☆";
+      const title = document.createElement("h2");
+      title.textContent = t("bookmarkEmptyTitle");
+      const description = document.createElement("p");
+      description.textContent = t("bookmarkEmptyDescription");
+      empty.append(icon, title, description);
     list.append(empty);
     return;
   }
@@ -415,7 +518,7 @@ function renderBookmarks() {
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "bookmark-remove";
-    remove.textContent = "Alisin";
+    remove.textContent = t("removeBookmark");
     remove.setAttribute("aria-label", `Alisin ang bookmark sa ${reference}`);
     remove.addEventListener("click", () => {
       markups.bookmarks = markups.bookmarks.filter((item) => item !== reference);
@@ -431,17 +534,17 @@ function persistSessions() {
   try {
     localStorage.setItem("salita-notes-v1", JSON.stringify(sessions));
     const status = document.querySelector("#save-status");
-    if (status) status.textContent = "Naka-save sa device na ito";
+    if (status) status.textContent = t("savedHere");
   } catch (error) {
     const status = document.querySelector("#save-status");
-    if (status) status.textContent = "Hindi na-save · maaaring puno ang browser storage";
+    if (status) status.textContent = t("storageFull");
   }
 }
 
 function createSession() {
   const date = new Date();
   const id = `${date.getTime()}-${Math.random().toString(36).slice(2, 7)}`;
-  const session = { id, title: "Bagong session", date: localDateString(date), body: "", updatedAt: date.getTime() };
+  const session = { id, title: t("newSessionTitle"), date: localDateString(date), body: "", updatedAt: date.getTime() };
   sessions.unshift(session);
   persistSessions();
   renderSessionList();
@@ -479,11 +582,11 @@ function openSession(id) {
 function updateActiveNote() {
   const session = sessions.find((item) => item.id === activeSessionId);
   if (!session) return;
-  session.title = document.querySelector("#note-title").value.trim() || "Walang pamagat";
+  session.title = document.querySelector("#note-title").value.trim() || t("untitled");
   session.date = document.querySelector("#note-date").value;
   session.body = document.querySelector("#note-body").value;
   session.updatedAt = Date.now();
-  document.querySelector("#save-status").textContent = "Sine-save…";
+  document.querySelector("#save-status").textContent = t("saving");
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     persistSessions();
@@ -509,7 +612,7 @@ function renderSessionList() {
   if (!visible.length) {
     const message = document.createElement("p");
     message.className = "session-list-empty";
-    message.textContent = sessions.length ? "Walang tugmang note." : "Wala pang session note.";
+    message.textContent = sessions.length ? t("noMatchingNote") : t("noSessions");
     list.append(message);
     return;
   }
@@ -518,11 +621,11 @@ function renderSessionList() {
     button.type = "button";
     button.className = `session-item${session.id === activeSessionId ? " selected" : ""}`;
     const title = document.createElement("strong");
-    title.textContent = session.title || "Walang pamagat";
+    title.textContent = session.title || t("untitled");
     const date = document.createElement("span");
-    date.textContent = session.date ? new Date(`${session.date}T12:00:00`).toLocaleDateString("fil-PH", { year: "numeric", month: "short", day: "numeric" }) : "Walang petsa";
+    date.textContent = session.date ? new Date(`${session.date}T12:00:00`).toLocaleDateString(language === "en" ? "en-US" : "fil-PH", { year: "numeric", month: "short", day: "numeric" }) : (language === "en" ? "No date" : "Walang petsa");
     const excerpt = document.createElement("small");
-    excerpt.textContent = (session.body || "Wala pang laman").replace(/\s+/g, " ").slice(0, 70);
+    excerpt.textContent = (session.body || t("noContent")).replace(/\s+/g, " ").slice(0, 70);
     button.append(title, date, excerpt);
     button.addEventListener("click", () => openSession(session.id));
     list.append(button);
@@ -544,7 +647,7 @@ function renderNotePreview() {
   if (!body.trim()) {
     const message = document.createElement("p");
     message.className = "preview-empty";
-    message.textContent = "Lalabas dito ang talata kapag naglagay ka ng reference gaya ng Genesis 1:1.";
+    message.textContent = t("previewEmpty");
     preview.append(message);
     return;
   }
@@ -573,13 +676,13 @@ function renderNotePreview() {
   if (!count) {
     const message = document.createElement("p");
     message.className = "preview-empty";
-    message.textContent = "Wala pang makilalang reference. Subukan ang buong pangalan gaya ng Genesis 1:1.";
+    message.textContent = t("previewNoReference");
     preview.append(message);
   }
   if (matches.length > 40) {
     const message = document.createElement("p");
     message.className = "preview-empty";
-    message.textContent = "Unang 40 reference lang ang ipinapakita sa preview.";
+    message.textContent = t("previewLimit");
     preview.append(message);
   }
 }
