@@ -785,7 +785,6 @@ let ambientAudioContext = null;
 let ambientMasterGain = null;
 let ambientVoices = [];
 let ambientTimer = null;
-let ambientPluckTimer = null;
 let ambientPluckIndex = 0;
 let ambientSuspendTimer = null;
 let ambientChordIndex = -1;
@@ -827,7 +826,6 @@ function playAmbientChord() {
   ];
   releaseAmbientVoices();
   ambientChordIndex = (ambientChordIndex + 1) % chords.length;
-  ambientPluckIndex = 0;
   const now = ambientAudioContext.currentTime;
   for (const frequency of chords[ambientChordIndex]) {
     const oscillator = ambientAudioContext.createOscillator();
@@ -902,9 +900,10 @@ async function startAmbientMusic() {
     playAmbientChord();
     playAmbientPluck();
     clearInterval(ambientTimer);
-    clearInterval(ambientPluckTimer);
-    ambientTimer = setInterval(playAmbientChord, 7360);
-    ambientPluckTimer = setInterval(playAmbientPluck, 920);
+    ambientTimer = setInterval(() => {
+      if (ambientPluckIndex % 8 === 0) playAmbientChord();
+      playAmbientPluck();
+    }, 920);
     updateAmbientLabels();
   } catch {
     ambientActive = false;
@@ -915,9 +914,7 @@ async function startAmbientMusic() {
 function stopAmbientMusic() {
   ambientActive = false;
   clearInterval(ambientTimer);
-  clearInterval(ambientPluckTimer);
   ambientTimer = null;
-  ambientPluckTimer = null;
   releaseAmbientVoices();
   updateAmbientLabels();
   if (ambientAudioContext) {
