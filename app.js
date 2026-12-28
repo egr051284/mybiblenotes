@@ -32,6 +32,8 @@ const uiText = {
     fontSize: "LAKI NG LETRA", readingWidth: "LAPAD NG TEKSTO", widthWide: "Maluwag", widthNarrow: "Makitid", readingProgress: "PAG-UNLAD SA KABANATA",
     searchPlaceholder: "Maghanap ng salita o talata…", searchHint: "Puwede rin ang “John 3:16”", searchButton: "Hanapin",
     verseNumbering: "Ang mga talata ay ipinapakita ayon sa verse numbering ng source text.",
+    mcgiPreviewEyebrow: "KONEKTADONG WEBSITE", mcgiPreviewTitle: "MCGI.org", mcgiPreviewDescription: "Tingnan ang opisyal na website ng Members Church of God International.", mcgiOpen: "Buksan sa bagong tab", mcgiFrameTitle: "Opisyal na website ng MCGI",
+    mcgiPreviewEyebrow: "CONNECTED WEBSITE", mcgiPreviewTitle: "MCGI.org", mcgiPreviewDescription: "Visit the official Members Church of God International website.", mcgiOpen: "Open in new tab", mcgiFrameTitle: "Official MCGI website",
     notesEyebrow: "PERSONAL NA TALÂ · MEETING NOTES", notesTitle: "Aking notebook.",
     notesDescription: "Itala ang mga paksa, aral, at talatang nabanggit sa session.", sessionsTitle: "Mga session",
     newNote: "+ Bagong note", searchNotesLabel: "HANAPIN SA MGA NOTE", searchNotesPlaceholder: "Pamagat o laman…",
