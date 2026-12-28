@@ -26,7 +26,19 @@
           <button class="top-nav-button" id="bookmarks-tab" type="button" aria-pressed="false" data-i18n="navBookmarks">Mga bookmark</button>
           <button class="top-nav-button" id="notes-tab" type="button" aria-pressed="false" data-i18n="navNotes">Aking notebook</button>
         </nav>
-        <label class="language-picker"><span data-i18n="languageLabel">WIKA</span><select id="language-select" aria-label="Piliin ang wika"><option value="fil">Filipino</option><option value="en">English</option></select></label>
+        <div class="topbar-tools">
+          <label class="language-picker"><span data-i18n="languageLabel">WIKA</span><select id="language-select" aria-label="Piliin ang wika"><option value="fil">Filipino</option><option value="en">English</option></select></label>
+          <div class="mini-audio-controls" aria-label="Background music controls">
+            <button id="ambient-music-toggle" class="mini-audio-button" type="button" aria-pressed="false" aria-label="Patugtugin" title="Patugtugin">
+              <span class="audio-icon-play" aria-hidden="true">♫</span><span class="audio-icon-pause" aria-hidden="true">Ⅱ</span><span id="ambient-music-toggle-label" class="sr-only">Patugtugin</span>
+            </button>
+            <button id="ambient-volume-toggle" class="mini-volume-button" type="button" aria-expanded="false" aria-controls="ambient-music-volume" aria-label="Ayusin ang lakas ng musika" title="Ayusin ang lakas ng musika">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6"/></svg>
+            </button>
+            <input id="ambient-music-volume" class="mini-volume-slider" type="range" min="0" max="45" value="20" aria-label="Lakas ng background music" hidden />
+            <span id="ambient-music-status" class="sr-only" role="status" aria-live="polite">Naka-off · pindutin para tumugtog</span>
+          </div>
+        </div>
       </header>
 
       <main>
@@ -58,27 +70,7 @@
               <span>荣耀归于神！</span><span class="glory-star">✦</span>
             </div>
           </div>
-        </section>
-        <section class="ambient-music-card" aria-label="Ambient reading music">
-          <div class="ambient-music-copy">
-            <span class="ambient-music-icon" aria-hidden="true">♫</span>
-            <div>
-              <p class="eyebrow" data-i18n="musicEyebrow">PAMPABALANG TUNOG</p>
-              <h2 data-i18n="musicTitle">Mahinang instrumental</h2>
-              <p data-i18n="musicDescription">Orihinal at banayad na himig para sa pagbabasa. Hindi ito awtomatikong tutugtog.</p>
-            </div>
-          </div>
-          <div class="ambient-music-controls">
-            <button id="ambient-music-toggle" class="ambient-music-toggle" type="button" aria-pressed="false">
-              <span class="ambient-play-icon" aria-hidden="true">▶</span>
-              <span id="ambient-music-toggle-label" data-i18n="musicPlay">Patugtugin</span>
-            </button>
-            <label class="ambient-volume-label" for="ambient-music-volume" data-i18n="musicVolume">LAKAS</label>
-            <input id="ambient-music-volume" type="range" min="0" max="45" value="20" aria-label="Music volume" />
-            <span id="ambient-music-status" class="ambient-music-status" data-i18n="musicReady">Naka-off · pindutin para tumugtog</span>
-          </div>
-        </section>
-        <section class="mcgi-preview-card" aria-label="MCGI website preview">
+        </section>        <section class="mcgi-preview-card" aria-label="MCGI website preview">
           <div class="mcgi-preview-heading"><div><p class="eyebrow" data-i18n="mcgiPreviewEyebrow">KONEKTADONG WEBSITE</p><h2 data-i18n="mcgiPreviewTitle">MCGI.org</h2><p data-i18n="mcgiPreviewDescription">Tingnan ang opisyal na website ng Members Church of God International.</p></div><a class="mcgi-open-link" href="https://mcgi.org/#" target="_blank" rel="noopener noreferrer"><span data-i18n="mcgiOpen">Buksan sa bagong tab</span><span aria-hidden="true">↗</span></a></div>
           <div class="mcgi-site-preview">
             <div class="mcgi-site-preview-top"><strong>MCGI.org</strong><span data-i18n="mcgiOfficialSite">OPISYAL NA WEBSITE</span></div>
@@ -191,6 +183,7 @@
         <div class="footer-brand">Members Church of God International</div>
         <p><span data-i18n="translationsLabel">Mga salin:</span> <a href="https://www.gutenberg.org/ebooks/10" target="_blank" rel="noreferrer">KJV, Project Gutenberg</a> · <a href="https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=TagAngBiblia" target="_blank" rel="noreferrer">Ang Dating Biblia 1905, CrossWire</a></p>
         <p class="footer-note" data-i18n="footerNote">Public-domain text editions. Ginawa para sa personal na pagbabasa at paghahambing.</p>
+        <span class="site-signature">egrjr1201</span>
       </footer>
     </div>
   </body>
