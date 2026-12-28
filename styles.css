@@ -498,3 +498,12 @@ button:active { transform: translateY(1px) scale(.98); }
   .ambient-music-status { flex: 1; text-align: right; }
 }
 @media (prefers-reduced-motion: reduce) { .ambient-music-toggle { transition: none; } }
+
+ 
+/* Use the supplied full MCGI wordmark as-is. */
+.brand { gap: 0; }
+.brand-mark { width: 270px; height: 76px; flex: 0 1 270px; border: 0; border-radius: 0; object-fit: contain; object-position: left center; box-shadow: none; animation: none; background: #fff; }
+.brand-name { display: none; }
+@media (max-width: 760px) {
+  .brand-mark { width: 225px; height: 64px; flex-basis: 225px; }
+}
