@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f4ec" />
+    <meta name="theme-color" content="#f3eee3" />
     <meta name="description" content="Basahin at ihambing ang King James Version at Ang Dating Biblia 1905, verse by verse." />
-    <title>Salita — KJV + Ang Dating Biblia</title>
+    <title>Salita — Biblia at Notebook</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -16,11 +16,12 @@
     <div class="page-shell">
       <header class="topbar">
         <a class="brand" href="/" aria-label="Salita home">
-          <span class="brand-mark" aria-hidden="true">S</span>
+          <img class="brand-mark" src="https://i.ytimg.com/vi/rnb8CEGyUKc/maxresdefault.jpg?sqp=-oaymwEmCIAKENAF8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGEMgWyhyMA8%3D&amp;rs=AOn4CLC6rLxz34akKxvgwMw1gnLNGq5ZhQ" alt="MCGI" />
           <span class="brand-name">salita<span class="brand-period">.</span></span>
         </a>
         <nav class="topbar-nav" aria-label="Mga pahina">
           <button class="top-nav-button active" id="reader-tab" type="button" aria-pressed="true">Bibliya</button>
+          <button class="top-nav-button" id="bookmarks-tab" type="button" aria-pressed="false">Mga bookmark</button>
           <button class="top-nav-button" id="notes-tab" type="button" aria-pressed="false">Aking notebook</button>
         </nav>
       </header>
@@ -109,6 +110,14 @@
           </section>
         </div>
         <p class="notebook-storage-note">Pribado sa browser na ito · awtomatikong sine-save sa device na ginagamit mo</p>
+      </section>
+      <section id="bookmarks-view" class="app-view notebook-view" hidden aria-label="Mga bookmark">
+        <div class="notebook-heading">
+          <p class="eyebrow">AKLATAN · MGA NAKA-IPIT NA TALATA</p>
+          <h1>Mga <em>bookmark.</em></h1>
+          <p class="hero-description">Madaling balikan ang mga talatang minarkahan mo habang nagbabasa.</p>
+        </div>
+        <div id="bookmark-list" class="bookmark-list"></div>
       </section>
       </main>
 
