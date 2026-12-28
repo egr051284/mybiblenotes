@@ -17,6 +17,7 @@ let searchTimer = null;
 let sessions = [];
 let activeSessionId = null;
 let saveTimer = null;
+let markups = { bookmarks: [], highlights: {} };
 
 async function loadBible() {
   try {
@@ -39,6 +40,7 @@ async function loadBible() {
     populateChapters();
     renderPassage();
     renderNotePreview();
+    renderBookmarks();
   } catch (error) {
     versesElement.innerHTML = `<p class="error-message">Hindi ma-load ang teksto ng Bibliya. I-refresh ang page para subukang muli.</p>`;
     console.error(error);
@@ -103,10 +105,16 @@ function renderPassage() {
     const row = document.createElement("article");
     row.className = "verse-row";
     row.id = `verse-${index + 1}`;
+    const reference = `${book.n} ${chapterIndex + 1}:${index + 1}`;
+    const highlightColor = markups.highlights[reference];
+    if (highlightColor) {
+      row.classList.add("verse-highlighted");
+      row.style.setProperty("--verse-highlight", highlightColor);
+    }
 
     const englishCell = makeVerseCell(index + 1, kjv, "kjv-cell");
     const tagalogCell = makeVerseCell(index + 1, tagalog, "tagalog-cell");
-    row.append(englishCell, tagalogCell);
+    row.append(englishCell, tagalogCell, makeVerseActions(reference, Boolean(highlightColor)));
     versesElement.append(row);
   });
 
@@ -269,6 +277,7 @@ document.querySelectorAll(".view-button").forEach((button) => {
       item.setAttribute("aria-pressed", String(active));
     });
     renderPassage();
+    renderBookmarks();
   });
 });
 
@@ -295,7 +304,16 @@ function initNotebook() {
     sessions = [];
     console.warn("Could not read saved notes", error);
   }
+  try {
+    const savedMarkups = JSON.parse(localStorage.getItem("salita-markups-v1") || "{}");
+    if (savedMarkups && Array.isArray(savedMarkups.bookmarks) && savedMarkups.highlights && typeof savedMarkups.highlights === "object") {
+      markups = savedMarkups;
+    }
+  } catch (error) {
+    console.warn("Could not read saved bookmarks or highlights", error);
+  }
   document.querySelector("#reader-tab").addEventListener("click", () => setAppView("reader"));
+  document.querySelector("#bookmarks-tab").addEventListener("click", () => setAppView("bookmarks"));
   document.querySelector("#notes-tab").addEventListener("click", () => setAppView("notes"));
   document.querySelector("#new-session").addEventListener("click", createSession);
   document.querySelector("#empty-new-session").addEventListener("click", createSession);
@@ -308,18 +326,104 @@ function initNotebook() {
   });
   document.querySelector("#delete-session").addEventListener("click", deleteActiveSession);
   renderSessionList();
+  renderBookmarks();
   if (sessions.length) openSession(sessions[0].id);
 }
 
 function setAppView(viewName) {
-  const showNotes = viewName === "notes";
-  document.querySelector("#reader-view").hidden = showNotes;
-  document.querySelector("#notebook-view").hidden = !showNotes;
-  document.querySelector("#reader-tab").classList.toggle("active", !showNotes);
-  document.querySelector("#reader-tab").setAttribute("aria-pressed", String(!showNotes));
-  document.querySelector("#notes-tab").classList.toggle("active", showNotes);
-  document.querySelector("#notes-tab").setAttribute("aria-pressed", String(showNotes));
+  const views = { reader: "reader-view", notes: "notebook-view", bookmarks: "bookmarks-view" };
+  for (const [name, id] of Object.entries(views)) {
+    document.querySelector(`#${id}`).hidden = name !== viewName;
+    const tab = document.querySelector(`#${name === "reader" ? "reader" : name === "notes" ? "notes" : "bookmarks"}-tab`);
+    tab.classList.toggle("active", name === viewName);
+    tab.setAttribute("aria-pressed", String(name === viewName));
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function persistMarkups() {
+  localStorage.setItem("salita-markups-v1", JSON.stringify(markups));
+}
+
+function makeVerseActions(reference, highlighted) {
+  const actions = document.createElement("div");
+  actions.className = "verse-actions";
+  const bookmark = document.createElement("button");
+  bookmark.type = "button";
+  bookmark.className = `verse-bookmark${markups.bookmarks.includes(reference) ? " saved" : ""}`;
+  bookmark.textContent = markups.bookmarks.includes(reference) ? "★" : "☆";
+  bookmark.title = markups.bookmarks.includes(reference) ? "Alisin sa mga bookmark" : "I-bookmark ang talatang ito";
+  bookmark.setAttribute("aria-label", bookmark.title);
+  bookmark.addEventListener("click", () => {
+    if (markups.bookmarks.includes(reference)) markups.bookmarks = markups.bookmarks.filter((item) => item !== reference);
+    else markups.bookmarks.push(reference);
+    persistMarkups();
+    renderPassage();
+    renderBookmarks();
+  });
+  const highlight = document.createElement("select");
+  highlight.className = `verse-highlight-select${highlighted ? " active" : ""}`;
+  highlight.setAttribute("aria-label", `I-highlight ang ${reference}`);
+  highlight.title = "Piliin ang kulay ng highlight";
+  highlight.innerHTML = `<option value="">${highlighted ? "✦ Minarkahan" : "✧ I-highlight"}</option><option value="#fff0ad">Dilaw</option><option value="#d8edda">Luntian</option><option value="#e5def8">Lila</option><option value="#d9eafa">Asul</option>`;
+  highlight.addEventListener("change", () => {
+    if (highlight.value) markups.highlights[reference] = highlight.value;
+    else delete markups.highlights[reference];
+    persistMarkups();
+    renderPassage();
+  });
+  actions.append(bookmark, highlight);
+  return actions;
+}
+
+function renderBookmarks() {
+  const list = document.querySelector("#bookmark-list");
+  if (!list) return;
+  list.replaceChildren();
+  if (!markups.bookmarks.length) {
+    const empty = document.createElement("div");
+    empty.className = "bookmark-empty";
+    empty.innerHTML = "<span>☆</span><h2>Wala pang bookmark</h2><p>Pindutin ang bituin sa tabi ng talata habang nagbabasa para madali mo itong mabalikan.</p>";
+    list.append(empty);
+    return;
+  }
+  for (const reference of markups.bookmarks) {
+    const match = reference.match(/^(.+) (\d+):(\d+)$/);
+    const book = match && books.find((item) => item.n === match[1]);
+    const chapter = book?.c[Number(match?.[2]) - 1];
+    const verse = chapter?.[Number(match?.[3]) - 1];
+    if (!match || !book || !verse) continue;
+    const card = document.createElement("article");
+    card.className = "bookmark-card";
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "bookmark-open";
+    const ref = document.createElement("strong");
+    ref.textContent = `★  ${reference}`;
+    const text = document.createElement("span");
+    text.textContent = verse[1];
+    open.append(ref, text);
+    open.addEventListener("click", () => {
+      bookIndex = books.indexOf(book);
+      chapterIndex = Number(match[2]) - 1;
+      populateChapters();
+      renderPassage();
+      setAppView("reader");
+      document.querySelector(`#verse-${Number(match[3])}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "bookmark-remove";
+    remove.textContent = "Alisin";
+    remove.setAttribute("aria-label", `Alisin ang bookmark sa ${reference}`);
+    remove.addEventListener("click", () => {
+      markups.bookmarks = markups.bookmarks.filter((item) => item !== reference);
+      persistMarkups();
+      renderBookmarks();
+    });
+    card.append(open, remove);
+    list.append(card);
+  }
 }
 
 function persistSessions() {
