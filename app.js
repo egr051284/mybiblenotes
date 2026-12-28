@@ -17,9 +17,16 @@ let searchTimer = null;
 
 async function loadBible() {
   try {
-    const response = await fetch("/bible.json", { cache: "force-cache" });
-    if (!response.ok) throw new Error(`Bible data request failed (${response.status}).`);
-    const data = await response.json();
+    const parts = Array.from({ length: 6 }, (_, index) => `data/bible-part-${String(index + 1).padStart(2, "0")}.txt`);
+    const encodedParts = await Promise.all(parts.map(async (url) => {
+      const response = await fetch(`/${url}`, { cache: "force-cache" });
+      if (!response.ok) throw new Error(`Bible data request failed (${response.status}) for ${url}.`);
+      return response.text();
+    }));
+    const base64 = encodedParts.join("");
+    const compressed = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+    const decompressed = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const data = await new Response(decompressed).json();
     if (!Array.isArray(data.books) || data.books.length !== 66) {
       throw new Error("Bible data is incomplete.");
     }
