@@ -24,7 +24,7 @@ let readerPreferences = { theme: "classic", fontSize: 15, width: "wide" };
 const uiText = {
   fil: {
     navBible: "Bibliya", navBookmarks: "Mga bookmark", navNotes: "Aking notebook", languageLabel: "WIKA",
-    musicEyebrow: "PAMPABALANG TUNOG", musicTitle: "Mahinang instrumental", musicDescription: "Orihinal at banayad na himig para sa pagbabasa. Hindi ito awtomatikong tutugtog.", musicPlay: "Patugtugin", musicPause: "Ihinto", musicReady: "Naka-off · pindutin para tumugtog", musicPlaying: "Tumutugtog nang mahina", musicVolume: "LAKAS", musicUnavailable: "Hindi suportado ang audio sa browser na ito", musicError: "Hindi maumpisahan ang audio",
+    musicEyebrow: "PAMPABALANG TUNOG", musicTitle: "Mahinang instrumental", musicDescription: "Orihinal at banayad na himig para sa pagbabasa. Hindi ito awtomatikong tutugtog.", musicPlay: "Patugtugin", musicPause: "Ihinto", musicReady: "Naka-off · pindutin para tumugtog", musicPlaying: "Tumutugtog nang mahina", musicVolume: "LAKAS", musicVolumeTitle: "Ayusin ang lakas ng musika", musicUnavailable: "Hindi suportado ang audio sa browser na ito", musicError: "Hindi maumpisahan ang audio",
     readerEyebrow: "BIBLIYA · BIBLE READER", heroTitle: "Basahin nang magkasabay.",
     heroDescription: "Ihambing ang King James Version at Ang Dating Biblia, verse by verse.",
     bookLabel: "AKLAT", chapterLabel: "KABANATA", viewBoth: "Magkatabi", viewKjv: "KJV", viewTagalog: "Tagalog",
@@ -64,7 +64,7 @@ const uiText = {
   },
   en: {
     navBible: "Bible", navBookmarks: "Bookmarks", navNotes: "My notebook", languageLabel: "LANGUAGE",
-    musicEyebrow: "READING AMBIENCE", musicTitle: "Soft instrumental", musicDescription: "A gentle original soundscape for reading. It will not start automatically.", musicPlay: "Play", musicPause: "Stop", musicReady: "Off · press to play", musicPlaying: "Playing softly", musicVolume: "VOLUME", musicUnavailable: "Audio is not supported in this browser", musicError: "Could not start the audio",
+    musicEyebrow: "READING AMBIENCE", musicTitle: "Soft instrumental", musicDescription: "A gentle original soundscape for reading. It will not start automatically.", musicPlay: "Play", musicPause: "Stop", musicReady: "Off · press to play", musicPlaying: "Playing softly", musicVolume: "VOLUME", musicVolumeTitle: "Adjust music volume", musicUnavailable: "Audio is not supported in this browser", musicError: "Could not start the audio",
     readerEyebrow: "BIBLE · READER", heroTitle: "Read side by side.",
     heroDescription: "Compare the King James Version and Ang Dating Biblia, verse by verse.",
     bookLabel: "BOOK", chapterLabel: "CHAPTER", viewBoth: "Side by side", viewKjv: "KJV", viewTagalog: "Tagalog",
@@ -799,6 +799,9 @@ function updateAmbientLabels() {
   button.setAttribute("aria-pressed", String(ambientActive));
   buttonLabel.textContent = t(ambientActive ? "musicPause" : "musicPlay");
   button.setAttribute("aria-label", t(ambientActive ? "musicPause" : "musicPlay"));
+  button.title = t(ambientActive ? "musicPause" : "musicPlay");
+  const volumeButton = document.querySelector("#ambient-volume-toggle");
+  if (volumeButton) { volumeButton.setAttribute("aria-label", t("musicVolumeTitle")); volumeButton.title = t("musicVolumeTitle"); }
   status.textContent = t(ambientActive ? "musicPlaying" : "musicReady");
   button.classList.toggle("is-playing", ambientActive);
 }
@@ -901,6 +904,13 @@ function stopAmbientMusic() {
   }
 }
 
+document.querySelector("#ambient-volume-toggle")?.addEventListener("click", (event) => {
+  const slider = document.querySelector("#ambient-music-volume");
+  const isOpen = !slider.hidden;
+  slider.hidden = isOpen;
+  event.currentTarget.setAttribute("aria-expanded", String(!isOpen));
+  if (!isOpen) slider.focus();
+});
 document.querySelector("#ambient-music-toggle")?.addEventListener("click", () => {
   if (ambientActive) stopAmbientMusic();
   else startAmbientMusic();
