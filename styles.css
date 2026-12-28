@@ -36,8 +36,41 @@ a { color: inherit; }
 .hero-description { margin: 22px 0 0; color: #737a72; font-size: 15px; }
 .hero-ornament { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; color: #a4a096; font-family: "Playfair Display", serif; font-size: 10px; letter-spacing: 1.4px; }
 .ornament-rule { width: 34px; height: 1px; background: #d4ccbb; }
-.reader-card { overflow: hidden; border: 1px solid #e7e3d9; border-radius: 12px; background: var(--paper); box-shadow: 0 18px 55px rgba(48, 54, 42, .055); }
+.reader-card { --reader-page-bg: #fffefa; --verse-ink: #34423a; --reader-font-size: 15px; overflow: hidden; border: 1px solid #e7e3d9; border-radius: 15px; background: var(--reader-page-bg); color: var(--ink); box-shadow: 0 18px 55px rgba(48, 54, 42, .075); transition: background-color .25s ease, color .25s ease, box-shadow .25s ease; }
+.reader-card[data-reader-theme="paper"] { --reader-page-bg: #fbf1da; --line: #e4d8bd; --verse-ink: #423c31; --ink: #2a312b; }
+.reader-card[data-reader-theme="garden"] { --reader-page-bg: #edf5e9; --line: #d7e3d2; --verse-ink: #304439; --ink: #23382e; }
+.reader-card[data-reader-theme="night"] { --reader-page-bg: #1e2b25; --line: #39483f; --verse-ink: #ede7d9; --ink: #f4eddf; color-scheme: dark; }
+.reader-card[data-reader-theme="night"] .reader-toolbar, .reader-card[data-reader-theme="night"] .passage-heading, .reader-card[data-reader-theme="night"] .reader-settings { background: #1e2b25; }
+.reader-card[data-reader-theme="night"] .reader-settings { border-color: #39483f; }
+.reader-card[data-reader-theme="night"] .search-row input, .reader-card[data-reader-theme="night"] select { color: var(--ink); }
+.reader-card[data-reader-theme="night"] .search-row input::placeholder, .reader-card[data-reader-theme="night"] .search-hint, .reader-card[data-reader-theme="night"] .reader-footer { color: #a7b3a8; }
+.reader-card[data-reader-theme="night"] .search-results { background: #25352d; }
+.reader-card[data-reader-theme="night"] .result-item:hover { background: #304238; }
+.reader-card[data-reader-theme="night"] .verse-highlighted { color: #202720; }
+.reader-card[data-reader-theme="night"] .verse-highlighted .verse-text { color: #283127; }
 .reader-toolbar { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 28px; border-bottom: 1px solid var(--line); }
+.reader-toolbar-actions { display: flex; align-items: center; gap: 9px; }
+.reader-settings-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 8px 10px; border: 1px solid #e5e4dc; border-radius: 6px; background: var(--reader-page-bg); color: var(--green); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.reader-settings-toggle:hover, .reader-settings-toggle[aria-expanded="true"] { border-color: #b9cbbd; background: #eff4ee; }
+.reader-card[data-reader-theme="night"] .reader-settings-toggle { border-color: #45574b; color: #d8e6d8; background: #293a31; }
+.reader-settings { display: grid; grid-template-columns: minmax(245px, 1.1fr) minmax(220px, 1fr) minmax(150px, .7fr); gap: 20px; padding: 18px 28px; border-bottom: 1px solid var(--line); background: #fbfaf6; }
+.setting-group { display: grid; align-content: start; gap: 9px; }
+.setting-label { color: #858e84; font-size: 9px; letter-spacing: 1.15px; font-weight: 700; }
+.theme-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.theme-swatch { display: inline-flex; align-items: center; gap: 5px; padding: 4px 6px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #667268; font-size: 10px; }
+.theme-swatch:hover, .theme-swatch[aria-pressed="true"] { border-color: #d8e1d6; background: rgba(255, 255, 255, .72); color: var(--green); }
+.theme-swatch > span:first-child { width: 14px; height: 14px; border: 1px solid rgba(33, 42, 35, .16); border-radius: 50%; }
+.swatch-classic { background: #fffefa; }.swatch-paper { background: #fbf1da; }.swatch-garden { background: #edf5e9; }.swatch-night { background: #1e2b25; }
+.range-controls { display: flex; align-items: center; gap: 7px; }
+.range-controls button { width: 26px; height: 26px; border: 1px solid #e3e5dd; border-radius: 5px; background: var(--reader-page-bg); color: var(--green); font-size: 16px; }
+.range-controls input { min-width: 70px; flex: 1; accent-color: var(--green); }
+.range-controls output { min-width: 35px; color: var(--verse-ink); font-size: 10px; text-align: right; }
+.width-setting select { width: 100%; padding: 7px 9px; border: 1px solid #e3e5dd; border-radius: 5px; background: var(--reader-page-bg); color: var(--ink); font-size: 11px; }
+.reading-progress { min-height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 28px; border-bottom: 1px solid var(--line); color: #899187; font-size: 8px; letter-spacing: .8px; }
+.reading-progress-track { height: 3px; flex: 1; overflow: hidden; border-radius: 9px; background: rgba(113, 133, 113, .16); }
+.reading-progress-track > span { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg, #719681, #c59b5d); transition: width .18s ease; }
+.reading-progress output { min-width: 27px; color: var(--green); font-size: 9px; letter-spacing: 0; text-align: right; }
+.reader-card[data-reader-theme="night"] .reading-progress output { color: #d8e6d8; }
 .passage-picker { display: flex; align-items: center; gap: 10px; }
 .control-label { color: #8b9087; font-size: 9px; letter-spacing: 1.2px; font-weight: 700; }
 select { border: 0; background: transparent; color: var(--ink); font-weight: 600; outline-color: var(--green); }
@@ -75,7 +108,7 @@ select { border: 0; background: transparent; color: var(--ink); font-weight: 600
 .verse-cell { display: flex; align-items: flex-start; gap: 12px; padding: 19px 14px 19px 0; }
 .verse-cell + .verse-cell { padding-left: 25px; border-left: 1px solid var(--line); }
 .verse-number { min-width: 19px; color: #a67d4b; font-family: "Playfair Display", serif; font-size: 12px; font-weight: 600; }
-.verse-text { margin: 0; color: #34423a; font-family: "Playfair Display", Georgia, serif; font-size: 15px; line-height: 1.75; }
+.verse-text { margin: 0; color: var(--verse-ink); font-family: "Playfair Display", Georgia, serif; font-size: var(--reader-font-size); line-height: 1.78; transition: color .2s ease; }
 .verse-actions { display: flex; align-items: center; justify-content: flex-end; gap: 3px; padding-left: 8px; opacity: .44; transition: opacity .18s ease; }
 .verse-row:hover .verse-actions, .verse-actions:focus-within { opacity: 1; }
 .verse-bookmark { width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: #8a8e85; font-size: 19px; line-height: 1; }
@@ -156,6 +189,7 @@ select { border: 0; background: transparent; color: var(--ink); font-weight: 600
 .note-verse-quote strong { color: #956c3d; font-size: 11px; }
 .note-verse-quote p { margin: 5px 0 0; color: #465247; font-family: "Playfair Display", Georgia, serif; font-size: 14px; line-height: 1.7; }
 .preview-empty { margin: 0; padding: 15px; border: 1px dashed #e4e4db; border-radius: 5px; color: #969c93; font-size: 11px; }
+.reader-card[data-reader-width="narrow"] .verses { max-width: 880px; margin-right: auto; margin-left: auto; }
 .notebook-storage-note { margin: 12px 0; color: #969c93; font-size: 10px; text-align: right; }
 .bookmark-list { display: grid; gap: 10px; max-width: 850px; }
 .bookmark-card { display: flex; align-items: stretch; overflow: hidden; border: 1px solid #e7e3d9; border-radius: 8px; background: var(--paper); box-shadow: 0 7px 22px rgba(48, 54, 42, .035); }
@@ -186,6 +220,10 @@ select { border: 0; background: transparent; color: var(--ink); font-weight: 600
   .hero-description { max-width: 310px; font-size: 13px; line-height: 1.6; }
   .hero-ornament { display: none; }
   .reader-toolbar { align-items: flex-start; flex-direction: column; gap: 14px; padding: 17px 18px; }
+  .reader-toolbar-actions { width: 100%; justify-content: space-between; gap: 6px; }
+  .reader-settings { grid-template-columns: 1fr; gap: 15px; padding: 16px 18px; }
+  .reading-progress { padding: 0 18px; }
+  .reader-settings-toggle { padding: 8px; }
   .passage-picker { width: 100%; flex-wrap: wrap; gap: 8px; }
   .control-label { font-size: 8px; }
   #book-select { min-width: 115px; flex: 1; }
