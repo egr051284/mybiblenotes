@@ -531,3 +531,7 @@ button:active { transform: translateY(1px) scale(.98); }
   .language-picker { width: auto; }
   .site-signature { margin-top: -5px; }
 }
+
+ 
+.reader-settings .reading-progress { grid-column: 1 / -1; min-height: 31px; margin-top: 2px; padding: 9px 2px 0; border-top: 1px solid var(--line); border-bottom: 0; }
+@media (max-width: 760px) { .reader-settings .reading-progress { grid-column: 1; margin-top: 0; padding: 9px 0 0; } }
