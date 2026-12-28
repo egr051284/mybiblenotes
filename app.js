@@ -522,6 +522,7 @@ function updateReadingProgress() {
 }
 
 function setAppView(viewName) {
+  document.body.classList.toggle("reader-mode", viewName === "reader");
   const views = { reader: "reader-view", notes: "notebook-view", bookmarks: "bookmarks-view" };
   for (const [name, id] of Object.entries(views)) {
     document.querySelector(`#${id}`).hidden = name !== viewName;
