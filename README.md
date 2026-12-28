@@ -10,6 +10,7 @@ A static bilingual Bible reader for the King James Version and Ang Dating Biblia
 - Share a chapter using its URL fragment, for example `#Genesis-1`.
 - Bookmark verses and apply a soft color highlight while reading.
 - Review bookmarked verses on their own page and jump back into a chapter.
+- Switch the app interface between Filipino and English.
 - Keep meeting/session notes in a private notebook stored in the browser on the current device.
 - Show Ang Dating Biblia verse text automatically in the note preview for references such as `Genesis 1:1` or `Psalm 23:1-3`.
 
