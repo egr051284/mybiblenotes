@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f4ec" />
+    <meta name="description" content="Basahin at ihambing ang King James Version at Ang Dating Biblia 1905, verse by verse." />
+    <title>Salita — KJV + Ang Dating Biblia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Salita home">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span class="brand-name">salita<span class="brand-period">.</span></span>
+        </a>
+        <div class="topbar-note"><span class="live-dot"></span> Isang salita, dalawang salin</div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">BIBLIYA · BIBLE READER</p>
+            <h1>Basahin nang<br /><em>magkasabay.</em></h1>
+            <p class="hero-description">Ihambing ang King James Version at Ang Dating Biblia, verse by verse.</p>
+          </div>
+          <div class="hero-ornament" aria-hidden="true">
+            <span class="ornament-rule"></span>
+            <span class="ornament-text">VERBUM · VITA</span>
+            <span class="ornament-rule"></span>
+          </div>
+        </section>
+
+        <section class="reader-card" aria-label="Bible reader">
+          <div class="reader-toolbar">
+            <div class="passage-picker">
+              <label class="control-label" for="book-select">AKLAT</label>
+              <select id="book-select" aria-label="Pumili ng aklat"></select>
+              <label class="control-label chapter-label" for="chapter-select">KABANATA</label>
+              <select id="chapter-select" aria-label="Pumili ng kabanata"></select>
+            </div>
+            <div class="view-switch" role="group" aria-label="Ayos ng mga salin">
+              <button class="view-button active" data-view="both" aria-pressed="true" title="Ipakita ang dalawang salin">Magkatabi</button>
+              <button class="view-button" data-view="kjv" aria-pressed="false" title="King James Version lang">KJV</button>
+              <button class="view-button" data-view="tl" aria-pressed="false" title="Ang Dating Biblia lang">Tagalog</button>
+            </div>
+          </div>
+
+          <form class="search-row" id="search-form" role="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
+            <input id="search-input" type="search" placeholder="Maghanap ng salita o talata…" autocomplete="off" aria-label="Maghanap sa dalawang salin" />
+            <span class="search-hint">Puwede rin ang “John 3:16”</span>
+            <button class="search-button" type="submit">Hanapin</button>
+          </form>
+
+          <div id="search-results" class="search-results" hidden></div>
+
+          <div class="passage-heading">
+            <div>
+              <p class="eyebrow" id="testament-label">LUMANG TIPAN · OLD TESTAMENT</p>
+              <h2 id="passage-title">Genesis <span>1</span></h2>
+            </div>
+            <div class="passage-nav">
+              <button class="round-button" id="prev-chapter" aria-label="Nakaraang kabanata">←</button>
+              <button class="round-button" id="next-chapter" aria-label="Susunod na kabanata">→</button>
+            </div>
+          </div>
+
+          <div class="translation-headings" id="translation-headings">
+            <div class="translation-heading"><span class="translation-dot english-dot"></span><span>King James Version</span><small>KJV</small></div>
+            <div class="translation-heading"><span class="translation-dot tagalog-dot"></span><span>Ang Dating Biblia</span><small>1905</small></div>
+          </div>
+          <div id="verses" class="verses" aria-live="polite"></div>
+          <div class="reader-footer"><span id="verse-count"></span><span>Ang mga talata ay ipinapakita ayon sa verse numbering ng source text.</span></div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-brand">salita<span class="brand-period">.</span></div>
+        <p>Mga salin: <a href="https://www.gutenberg.org/ebooks/10" target="_blank" rel="noreferrer">KJV, Project Gutenberg</a> · <a href="https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=TagAngBiblia" target="_blank" rel="noreferrer">Ang Dating Biblia 1905, CrossWire</a></p>
+        <p class="footer-note">Public-domain text editions. Ginawa para sa personal na pagbabasa at paghahambing.</p>
+      </footer>
+    </div>
+  </body>
+</html>
+
