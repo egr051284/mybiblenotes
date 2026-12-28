@@ -820,13 +820,14 @@ function releaseAmbientVoices() {
 function playAmbientChord() {
   if (!ambientAudioContext || !ambientActive) return;
   const chords = [
-    [261.63, 329.63, 392.00, 523.25],
-    [196.00, 246.94, 293.66, 392.00],
-    [174.61, 261.63, 349.23, 440.00],
-    [196.00, 261.63, 329.63, 392.00]
+    [261.63, 329.63, 392.00, 493.88, 587.33], // Cmaj9
+    [220.00, 261.63, 329.63, 392.00, 523.25], // Am7
+    [293.66, 349.23, 440.00, 523.25, 659.25], // Dm9
+    [246.94, 293.66, 349.23, 392.00, 523.25]  // G13
   ];
   releaseAmbientVoices();
   ambientChordIndex = (ambientChordIndex + 1) % chords.length;
+  ambientPluckIndex = 0;
   const now = ambientAudioContext.currentTime;
   for (const frequency of chords[ambientChordIndex]) {
     const oscillator = ambientAudioContext.createOscillator();
@@ -834,7 +835,7 @@ function playAmbientChord() {
     oscillator.type = "sine";
     oscillator.frequency.value = frequency;
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.032, now + 2.2);
+    gain.gain.exponentialRampToValueAtTime(0.018, now + 2.8);
     oscillator.connect(gain);
     gain.connect(ambientMasterGain);
     oscillator.start(now);
@@ -844,20 +845,40 @@ function playAmbientChord() {
 
 function playAmbientPluck() {
   if (!ambientAudioContext || !ambientActive) return;
-  const notes = [523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25];
+  const notePatterns = [
+    [392.00, 493.88, 587.33, 659.25, 587.33, 493.88, 440.00, 392.00],
+    [392.00, 440.00, 523.25, 587.33, 523.25, 440.00, 392.00, 329.63],
+    [440.00, 523.25, 587.33, 659.25, 587.33, 523.25, 440.00, 392.00],
+    [392.00, 493.88, 587.33, 698.46, 659.25, 587.33, 493.88, 440.00]
+  ];
+  const notes = notePatterns[ambientChordIndex < 0 ? 0 : ambientChordIndex];
+  const frequency = notes[ambientPluckIndex % notes.length];
+  const accent = ambientPluckIndex % 4 === 0;
+  ambientPluckIndex += 1;
   const now = ambientAudioContext.currentTime;
   const oscillator = ambientAudioContext.createOscillator();
   const gain = ambientAudioContext.createGain();
   oscillator.type = "sine";
-  oscillator.frequency.value = notes[ambientPluckIndex % notes.length];
-  ambientPluckIndex += 1;
+  oscillator.frequency.value = frequency;
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.075, now + 0.035);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+  gain.gain.exponentialRampToValueAtTime(accent ? 0.055 : 0.038, now + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
   oscillator.connect(gain);
   gain.connect(ambientMasterGain);
   oscillator.start(now);
-  oscillator.stop(now + 1.1);
+  oscillator.stop(now + 0.9);
+
+  const overtone = ambientAudioContext.createOscillator();
+  const overtoneGain = ambientAudioContext.createGain();
+  overtone.type = "sine";
+  overtone.frequency.value = frequency * 2;
+  overtoneGain.gain.setValueAtTime(0.0001, now);
+  overtoneGain.gain.exponentialRampToValueAtTime(0.009, now + 0.035);
+  overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+  overtone.connect(overtoneGain);
+  overtoneGain.connect(ambientMasterGain);
+  overtone.start(now);
+  overtone.stop(now + 0.55);
 }
 
 async function startAmbientMusic() {
