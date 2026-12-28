@@ -43,6 +43,7 @@
 
       <main>
       <section id="reader-view" class="app-view">
+        <div class="reader-fixed-area" id="reader-fixed-area">
         <section class="glory-ticker" id="glory-marquee" role="group" aria-label="To God be the glory in different languages">
           <div class="glory-ticker-track" aria-hidden="true">
             <div class="glory-ticker-group">
@@ -79,7 +80,9 @@
             <a href="https://mcgi.org/#" target="_blank" rel="noopener noreferrer"><span data-i18n="mcgiExplore">Tingnan ang MCGI.org</span><span aria-hidden="true">↗</span></a>
           </div>
         </section>
-        <section class="reader-card" id="reader-card" data-reader-theme="classic" aria-label="Bible reader">
+                </div>
+        <div class="reader-scroll-area" id="reader-scroll-area" tabindex="0" aria-label="Bible reader content">
+          <section class="reader-card" id="reader-card" data-reader-theme="classic" aria-label="Bible reader">
           <div class="reader-toolbar">
             <div class="passage-picker">
               <label class="control-label" for="book-select" data-i18n="bookLabel">AKLAT</label>
@@ -141,6 +144,7 @@
           <div class="reader-footer"><span id="verse-count"></span><span data-i18n="verseNumbering">Ang mga talata ay ipinapakita ayon sa verse numbering ng source text.</span></div>
         </section>
         
+        </div>
       </section>
       <section id="notebook-view" class="app-view notebook-view" hidden aria-label="Aking notebook">
         <div class="notebook-heading">
