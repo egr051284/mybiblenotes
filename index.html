@@ -31,7 +31,7 @@
 
       <main>
       <section id="reader-view" class="app-view">
-        <section class="reader-card" aria-label="Bible reader">
+        <section class="reader-card" id="reader-card" data-reader-theme="classic" aria-label="Bible reader">
           <div class="reader-toolbar">
             <div class="passage-picker">
               <label class="control-label" for="book-select" data-i18n="bookLabel">AKLAT</label>
@@ -39,12 +39,31 @@
               <label class="control-label chapter-label" for="chapter-select" data-i18n="chapterLabel">KABANATA</label>
               <select id="chapter-select" aria-label="Pumili ng kabanata"></select>
             </div>
-            <div class="view-switch" role="group" aria-label="Ayos ng mga salin">
-              <button class="view-button active" data-view="both" aria-pressed="true" title="Ipakita ang dalawang salin" data-i18n="viewBoth" data-i18n-title="viewBothTitle">Magkatabi</button>
-              <button class="view-button" data-view="kjv" aria-pressed="false" title="King James Version lang" data-i18n="viewKjv" data-i18n-title="viewKjvTitle">KJV</button>
-              <button class="view-button" data-view="tl" aria-pressed="false" title="Ang Dating Biblia lang" data-i18n="viewTagalog" data-i18n-title="viewTagalogTitle">Tagalog</button>
+            <div class="reader-toolbar-actions">
+              <div class="view-switch" role="group" aria-label="Ayos ng mga salin">
+                <button class="view-button active" data-view="both" aria-pressed="true" title="Ipakita ang dalawang salin" data-i18n="viewBoth" data-i18n-title="viewBothTitle">Magkatabi</button>
+                <button class="view-button" data-view="kjv" aria-pressed="false" title="King James Version lang" data-i18n="viewKjv" data-i18n-title="viewKjvTitle">KJV</button>
+                <button class="view-button" data-view="tl" aria-pressed="false" title="Ang Dating Biblia lang" data-i18n="viewTagalog" data-i18n-title="viewTagalogTitle">Tagalog</button>
+              </div>
+              <button id="reader-settings-toggle" class="reader-settings-toggle" type="button" aria-expanded="false" aria-controls="reader-settings" title="Mga setting sa pagbasa">Aa <span data-i18n="readingSettings">Ayos ng basa</span></button>
             </div>
           </div>
+
+          <section id="reader-settings" class="reader-settings" hidden aria-label="Mga setting sa pagbasa">
+            <div class="setting-group theme-setting">
+              <span class="setting-label" data-i18n="pageTheme">KULAY NG PAHINA</span>
+              <div class="theme-options" role="group" aria-label="Kulay ng pahina">
+                <button type="button" class="theme-swatch" data-theme-choice="classic" aria-label="Classic cream" title="Classic cream"><span class="swatch-classic"></span><span data-i18n="themeClassic">Klasiko</span></button>
+                <button type="button" class="theme-swatch" data-theme-choice="paper" aria-label="Warm paper" title="Warm paper"><span class="swatch-paper"></span><span data-i18n="themePaper">Papel</span></button>
+                <button type="button" class="theme-swatch" data-theme-choice="garden" aria-label="Soft green" title="Soft green"><span class="swatch-garden"></span><span data-i18n="themeGarden">Luntian</span></button>
+                <button type="button" class="theme-swatch" data-theme-choice="night" aria-label="Night reading" title="Night reading"><span class="swatch-night"></span><span data-i18n="themeNight">Gabi</span></button>
+              </div>
+            </div>
+            <label class="setting-group range-setting" for="font-size-range"><span class="setting-label" data-i18n="fontSize">LAKI NG LETRA</span><span class="range-controls"><button id="font-smaller" type="button" aria-label="Bawasan ang laki ng letra">−</button><input id="font-size-range" type="range" min="14" max="22" step="1" value="15" /><button id="font-larger" type="button" aria-label="Lakihan ang letra">+</button><output id="font-size-output">15 px</output></span></label>
+            <label class="setting-group width-setting" for="reading-width"><span class="setting-label" data-i18n="readingWidth">LAPAD NG TEKSTO</span><select id="reading-width"><option value="wide" data-i18n="widthWide">Maluwag</option><option value="narrow" data-i18n="widthNarrow">Makitid</option></select></label>
+          </section>
+
+          <div class="reading-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Reading progress"><span id="reading-progress-label" data-i18n="readingProgress">PAG-UNLAD SA KABANATA</span><div class="reading-progress-track"><span id="reading-progress-bar"></span></div><output id="reading-progress-value">0%</output></div>
 
           <form class="search-row" id="search-form" role="search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
