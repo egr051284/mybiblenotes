@@ -19,10 +19,14 @@
           <span class="brand-mark" aria-hidden="true">S</span>
           <span class="brand-name">salita<span class="brand-period">.</span></span>
         </a>
-        <div class="topbar-note"><span class="live-dot"></span> Isang salita, dalawang salin</div>
+        <nav class="topbar-nav" aria-label="Mga pahina">
+          <button class="top-nav-button active" id="reader-tab" type="button" aria-pressed="true">Bibliya</button>
+          <button class="top-nav-button" id="notes-tab" type="button" aria-pressed="false">Aking notebook</button>
+        </nav>
       </header>
 
       <main>
+      <section id="reader-view" class="app-view">
         <section class="hero">
           <div class="hero-copy">
             <p class="eyebrow">BIBLIYA · BIBLE READER</p>
@@ -78,6 +82,34 @@
           <div id="verses" class="verses" aria-live="polite"></div>
           <div class="reader-footer"><span id="verse-count"></span><span>Ang mga talata ay ipinapakita ayon sa verse numbering ng source text.</span></div>
         </section>
+      </section>
+      <section id="notebook-view" class="app-view notebook-view" hidden aria-label="Aking notebook">
+        <div class="notebook-heading">
+          <p class="eyebrow">PERSONAL NA TALÂ · MEETING NOTES</p>
+          <h1>Aking <em>notebook.</em></h1>
+          <p class="hero-description">Itala ang mga paksa, aral, at talatang nabanggit sa session.</p>
+        </div>
+        <div class="notebook-layout">
+          <aside class="session-panel">
+            <div class="session-panel-head"><h2>Mga session</h2><button id="new-session" class="new-session-button" type="button">+ Bagong note</button></div>
+            <label class="session-search-label" for="session-search">HANAPIN SA MGA NOTE</label>
+            <input id="session-search" class="session-search" type="search" placeholder="Pamagat o laman…" />
+            <div id="session-list" class="session-list"></div>
+          </aside>
+          <section class="note-editor" aria-label="Editor ng note">
+            <div id="empty-notebook" class="empty-notebook"><span>✎</span><h2>Simulan ang iyong tala</h2><p>Pumili ng session o gumawa ng bagong note. Isulat ang reference gaya ng <strong>Genesis 1:1</strong> para makita rito ang talata mula sa Ang Dating Biblia.</p><button class="new-session-button" id="empty-new-session" type="button">+ Gumawa ng session note</button></div>
+            <div id="note-fields" hidden>
+              <div class="note-title-row"><input id="note-title" class="note-title" type="text" maxlength="100" placeholder="Pamagat ng session" aria-label="Pamagat ng session" /><button id="delete-session" class="delete-session" type="button">Burahin</button></div>
+              <div class="note-meta-row"><label for="note-date">PETSA</label><input id="note-date" type="date" /><span id="save-status" role="status">Naka-save sa device na ito</span></div>
+              <label class="note-body-label" for="note-body">MGA TALA</label>
+              <textarea id="note-body" class="note-body" placeholder="Isulat ang mga napag-usapan…&#10;&#10;Halimbawa:&#10;Genesis 1:1 — aral tungkol sa pasimula ng lahat ng bagay."></textarea>
+              <div class="verse-preview-head"><span class="live-dot"></span><h2>Mga talatang nakita sa note</h2><span>Live preview · Ang Dating Biblia</span></div>
+              <div id="note-preview" class="note-preview"><p class="preview-empty">Lalabas dito ang talata kapag naglagay ka ng reference gaya ng Genesis 1:1.</p></div>
+            </div>
+          </section>
+        </div>
+        <p class="notebook-storage-note">Pribado sa browser na ito · awtomatikong sine-save sa device na ginagamit mo</p>
+      </section>
       </main>
 
       <footer class="site-footer">
