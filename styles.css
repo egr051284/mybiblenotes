@@ -303,3 +303,14 @@ select { border: 0; background: transparent; color: var(--ink); font-weight: 600
 .mcgi-preview-heading p:last-child { margin-top: 4px; font-size: 10px; }
 .mcgi-site-preview { min-height: 154px; padding: 15px 20px 17px; }
 @media (max-width: 760px) { .mcgi-preview-heading { min-height: 0; padding: 14px 18px; } .mcgi-site-preview { min-height: 150px; padding: 15px 18px; } }
+
+ 
+/* Continuous, left-to-right multilingual praise ticker above the MCGI card. */
+.glory-ticker { position: relative; overflow: hidden; width: 100%; margin: 15px 0 10px; padding: 13px 0; border: 1px solid rgba(189, 139, 69, .27); border-radius: 10px; background: linear-gradient(105deg, rgba(255, 254, 250, .96), rgba(244, 239, 224, .93) 50%, rgba(255, 254, 250, .96)); box-shadow: 0 7px 22px rgba(87, 73, 42, .07), inset 0 1px rgba(255,255,255,.8); }
+.glory-ticker-track { display: flex; width: max-content; animation: glory-scroll-right 48s linear infinite; will-change: transform; }
+.glory-ticker-group { display: flex; flex: 0 0 auto; align-items: center; gap: 22px; padding-right: 22px; color: #315344; font-family: "Playfair Display", Georgia, serif; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.glory-star { color: #bd8b45; font-family: "DM Sans", sans-serif; font-size: 13px; text-shadow: 0 0 8px rgba(189, 139, 69, .35); }
+@keyframes glory-scroll-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.glory-ticker:hover .glory-ticker-track { animation-play-state: paused; }
+@media (max-width: 760px) { .glory-ticker { margin: 12px 0 8px; padding: 11px 0; } .glory-ticker-group { gap: 17px; padding-right: 17px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .glory-ticker-track { animation: none; } .glory-ticker { overflow-x: auto; } }
