@@ -6,13 +6,14 @@ const versesElement = document.querySelector("#verses");
 const verseCount = document.querySelector("#verse-count");
 const searchForm = document.querySelector("#search-form");
 const searchInput = document.querySelector("#search-input");
+const mobileSearchToggle = document.querySelector("#mobile-search-toggle");
 const searchResults = document.querySelector("#search-results");
 const translationHeadings = document.querySelector("#translation-headings");
 
 let books = [];
 let bookIndex = 0;
 let chapterIndex = 0;
-let view = "both";
+let view = window.matchMedia("(max-width: 760px)").matches ? "kjv" : "both";
 let searchTimer = null;
 let sessions = [];
 let activeSessionId = null;
@@ -370,6 +371,18 @@ chapterSelect.addEventListener("change", () => {
 document.querySelector("#prev-chapter").addEventListener("click", () => moveChapter(-1));
 document.querySelector("#next-chapter").addEventListener("click", () => moveChapter(1));
 
+document.querySelectorAll(".view-button").forEach((button) => {
+  const active = button.dataset.view === view;
+  button.classList.toggle("active", active);
+  button.setAttribute("aria-pressed", String(active));
+});
+mobileSearchToggle?.addEventListener("click", () => {
+  const searchRow = searchForm;
+  const isOpen = searchRow.classList.toggle("mobile-search-open");
+  mobileSearchToggle.setAttribute("aria-expanded", String(isOpen));
+  if (isOpen) searchInput.focus();
+  else clearSearch();
+});
 document.querySelectorAll(".view-button").forEach((button) => {
   button.addEventListener("click", () => {
     view = button.dataset.view;
