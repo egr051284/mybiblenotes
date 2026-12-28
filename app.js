@@ -114,7 +114,7 @@ function renderPassage() {
 
     const englishCell = makeVerseCell(index + 1, kjv, "kjv-cell");
     const tagalogCell = makeVerseCell(index + 1, tagalog, "tagalog-cell");
-    row.append(englishCell, tagalogCell, makeVerseActions(reference, Boolean(highlightColor)));
+    row.append(englishCell, tagalogCell, makeVerseActions(reference, highlightColor || ""));
     versesElement.append(row);
   });
 
@@ -345,7 +345,7 @@ function persistMarkups() {
   localStorage.setItem("salita-markups-v1", JSON.stringify(markups));
 }
 
-function makeVerseActions(reference, highlighted) {
+function makeVerseActions(reference, highlightColor) {
   const actions = document.createElement("div");
   actions.className = "verse-actions";
   const bookmark = document.createElement("button");
@@ -362,10 +362,11 @@ function makeVerseActions(reference, highlighted) {
     renderBookmarks();
   });
   const highlight = document.createElement("select");
-  highlight.className = `verse-highlight-select${highlighted ? " active" : ""}`;
+  highlight.className = `verse-highlight-select${highlightColor ? " active" : ""}`;
   highlight.setAttribute("aria-label", `I-highlight ang ${reference}`);
   highlight.title = "Piliin ang kulay ng highlight";
-  highlight.innerHTML = `<option value="">${highlighted ? "✦ Minarkahan" : "✧ I-highlight"}</option><option value="#fff0ad">Dilaw</option><option value="#d8edda">Luntian</option><option value="#e5def8">Lila</option><option value="#d9eafa">Asul</option>`;
+  highlight.innerHTML = `<option value="">${highlightColor ? "✦ Markado" : "✧ Highlight"}</option><option value="#fff0ad">Dilaw</option><option value="#d8edda">Luntian</option><option value="#e5def8">Lila</option><option value="#d9eafa">Asul</option>`;
+  if (highlightColor) highlight.value = highlightColor;
   highlight.addEventListener("change", () => {
     if (highlight.value) markups.highlights[reference] = highlight.value;
     else delete markups.highlights[reference];
