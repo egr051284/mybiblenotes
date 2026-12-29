@@ -1016,3 +1016,19 @@ body {
   body .top-nav-button.active { background: #2a362d; color: #edf2e9; }
   body.reader-mode .reader-sticky-controls { background: var(--reader-page-bg); }
 }
+
+/* Keep reader controls in the same dark eBook palette. */
+body.reader-mode .reader-sticky-controls .reader-toolbar,
+body.reader-mode .reader-sticky-controls .search-row {
+  background: #202522 !important;
+}
+body.reader-mode .reader-sticky-controls .reader-settings {
+  background: #1a1f1c !important;
+}
+body.reader-mode .reader-sticky-controls .search-results {
+  background: #171c19 !important;
+}
+body.reader-mode .reader-sticky-controls .reading-progress {
+  border-color: #3b433e;
+  color: #aab3a8;
+}
