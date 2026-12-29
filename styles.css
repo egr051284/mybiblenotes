@@ -1034,3 +1034,5 @@ body.reader-mode .reader-sticky-controls .reading-progress {
 }
 
 @media (max-width: 760px) { body .topbar { backdrop-filter: none; } }
+
+@media (max-width: 760px) { body.reader-mode .topbar { backdrop-filter: none !important; } }
