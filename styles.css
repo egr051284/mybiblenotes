@@ -1125,3 +1125,25 @@ body.reader-mode .reader-sticky-controls .reading-progress {
   .note-verse-panel { position: static; }
   .note-verse-panel .verse-preview-head { margin-top: 16px; }
 }
+
+/* Google account gate and account controls */
+.account-controls { display: flex; align-items: center; gap: 8px; }
+.account-name { max-width: 130px; overflow: hidden; color: #aeb9ad; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.sign-out-button { padding: 7px 9px; border: 1px solid #3d463f; border-radius: 6px; background: #202622; color: #d8dfd6; font-size: 10px; }
+.sign-out-button:hover { border-color: #c8a466; color: #fff2d8; }
+.auth-gate { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 24px; background: rgba(13, 17, 15, .94); backdrop-filter: blur(14px); }
+.auth-gate[hidden] { display: none; }
+.auth-card { width: min(100%, 440px); padding: 34px; border: 1px solid #3b463e; border-radius: 16px; background: linear-gradient(145deg, #202824, #171c19); box-shadow: 0 24px 80px rgba(0, 0, 0, .5); color: #e8eee6; text-align: center; }
+.auth-mark { display: grid; width: 48px; height: 48px; place-items: center; margin: 0 auto 20px; border: 1px solid #947641; border-radius: 50%; color: #e3bd72; font-size: 23px; }
+.auth-card .eyebrow { margin: 0 0 11px; color: #d5af69; font-size: 9px; letter-spacing: 2px; }
+.auth-card h1 { margin: 0; color: #f0eee5; font-family: "Playfair Display", Georgia, serif; font-size: clamp(26px, 6vw, 36px); line-height: 1.15; }
+.auth-description { margin: 14px 0 23px; color: #aab4aa; font-size: 13px; line-height: 1.7; }
+.google-sign-in { width: 100%; padding: 13px 16px; border: 1px solid #dbbf80; border-radius: 8px; background: #e4c47f; color: #18231c; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .18s ease, transform .18s ease; }
+.google-sign-in:hover:not(:disabled) { background: #f0d99f; transform: translateY(-1px); }
+.google-sign-in:disabled { opacity: .6; cursor: wait; }
+.auth-status { min-height: 18px; margin: 14px 0 0; color: #9ba79c; font-size: 11px; }
+@media (max-width: 760px) {
+  .account-name { display: none; }
+  .account-controls { gap: 5px; }
+  .auth-card { padding: 28px 22px; }
+}
