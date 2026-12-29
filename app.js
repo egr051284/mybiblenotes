@@ -815,13 +815,29 @@ function renderNotePreview() {
     const chapter = book?.c[chapterNumber - 1];
     if (!chapter || firstVerse < 1 || lastVerse < firstVerse || lastVerse - firstVerse > 19 || lastVerse > chapter.length) continue;
     for (let verseNumber = firstVerse; verseNumber <= lastVerse; verseNumber++) {
-      const quote = document.createElement("blockquote");
+      const verseReference = `${match[1]} ${chapterNumber}:${verseNumber}`;
+      const verseText = chapter[verseNumber - 1][1];
+      const quote = document.createElement("button");
+      quote.type = "button";
       quote.className = "note-verse-quote";
+      quote.setAttribute("aria-label", language === "en" ? `Insert ${verseReference} into the note` : `Ipasok ang ${verseReference} sa tala`);
       const reference = document.createElement("strong");
-      reference.textContent = `${book.n} ${chapterNumber}:${verseNumber}`;
+      reference.textContent = verseReference;
       const text = document.createElement("p");
-      text.textContent = chapter[verseNumber - 1][1];
+      text.textContent = verseText;
       quote.append(reference, text);
+      quote.addEventListener("click", () => {
+        const noteBody = document.querySelector("#note-body");
+        const currentBody = noteBody.value;
+        const insertText = `${verseReference} — ${verseText}`;
+        const insertionStart = match.index;
+        const insertionEnd = insertionStart + match[0].length;
+        noteBody.value = currentBody.slice(0, insertionStart) + insertText + currentBody.slice(insertionEnd);
+        const caret = insertionStart + insertText.length;
+        noteBody.focus();
+        noteBody.setSelectionRange(caret, caret);
+        noteBody.dispatchEvent(new Event("input", { bubbles: true }));
+      });
       preview.append(quote);
       count++;
     }
