@@ -787,7 +787,7 @@ function referenceBookNames() {
 
 function referencePattern() {
   if (!books.length) return null;
-  const names = [...referenceBookNames().keys()].sort((a, b) => b.length - a.length).map((name) => name.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&"));
+  const names = [...referenceBookNames().keys()].sort((a, b) => b.length - a.length);
   return new RegExp(`(?<![\\p{L}\\p{N}])(${names.join("|")})\\s+(\\d+):(\\d+)(?:-(\\d+))?(?!\\d)`, "giu");
 }
 function renderNotePreview() {
