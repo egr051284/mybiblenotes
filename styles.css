@@ -1032,3 +1032,5 @@ body.reader-mode .reader-sticky-controls .reading-progress {
   border-color: #3b433e;
   color: #aab3a8;
 }
+
+@media (max-width: 760px) { body .topbar { backdrop-filter: none; } }
