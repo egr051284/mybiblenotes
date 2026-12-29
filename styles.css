@@ -1036,3 +1036,61 @@ body.reader-mode .reader-sticky-controls .reading-progress {
 @media (max-width: 760px) { body .topbar { backdrop-filter: none; } }
 
 @media (max-width: 760px) { body.reader-mode .topbar { backdrop-filter: none !important; } }
+
+
+/* Keep the connected MCGI website compact until requested. */
+.mcgi-preview-card {
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+.mcgi-preview-heading {
+  min-height: 48px;
+  padding: 8px 14px;
+}
+.mcgi-preview-heading .eyebrow,
+.mcgi-preview-heading p:last-child { display: none; }
+.mcgi-preview-heading h2 { margin: 0; }
+.mcgi-preview-toggle {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  margin-left: 8px;
+  border: 1px solid #526454;
+  border-radius: 50%;
+  background: #252e28;
+  color: #e2eadf;
+  font-size: 20px;
+  line-height: 1;
+  transition: transform .2s ease, background .2s ease;
+}
+.mcgi-preview-toggle:hover { background: #314036; }
+.mcgi-preview-card.is-expanded .mcgi-preview-toggle span,
+.mcgi-preview-card.preview-hovered .mcgi-preview-toggle span { transform: rotate(180deg); }
+.mcgi-preview-toggle span { display: block; transition: transform .2s ease; }
+.mcgi-preview-card:not(.is-expanded):not(.preview-hovered) .mcgi-site-preview {
+  display: none !important;
+}
+.mcgi-preview-card.is-expanded .mcgi-site-preview,
+.mcgi-preview-card.preview-hovered .mcgi-site-preview {
+  display: block !important;
+  animation: mcgi-preview-open .18s ease-out;
+}
+.mcgi-preview-card.preview-hovered,
+.mcgi-preview-card.is-expanded {
+  border-color: #5a705f;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .24);
+}
+@keyframes mcgi-preview-open {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 760px) {
+  body.reader-mode .mcgi-preview-card { margin: 4px 0 7px; }
+  body.reader-mode .mcgi-preview-heading { min-height: 42px; padding: 6px 10px; }
+  body.reader-mode .mcgi-preview-toggle { width: 32px; height: 32px; flex-basis: 32px; }
+  body.reader-mode .mcgi-preview-card.preview-hovered .mcgi-site-preview { display: none !important; }
+  body.reader-mode .mcgi-preview-card.is-expanded .mcgi-site-preview { display: block !important; }
+}
