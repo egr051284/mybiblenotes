@@ -1109,6 +1109,8 @@ body.reader-mode .reader-sticky-controls .reading-progress {
 .note-verse-panel .verse-preview-head > span:last-child { margin-left: 0; }
 .note-verse-quote {
   width: 100%;
+  border: 0;
+  border-left: 3px solid #caa060;
   color: inherit;
   font: inherit;
   text-align: left;
