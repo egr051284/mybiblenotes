@@ -15,6 +15,16 @@
     <script type="module" src="/app.js"></script>
   </head>
   <body class="reader-mode">
+    <div id="auth-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <section class="auth-card">
+        <span class="auth-mark" aria-hidden="true">✦</span>
+        <p class="eyebrow">MY PERSONAL NOTEBOOK</p>
+        <h1 id="auth-title" data-i18n="authTitle">Magpatuloy sa iyong notebook.</h1>
+        <p class="auth-description" data-i18n="authDescription">Mag-sign in gamit ang Google para ma-access at ma-save nang pribado ang iyong mga tala.</p>
+        <button id="google-sign-in" class="google-sign-in" type="button" disabled data-i18n="authGoogle">Magpatuloy gamit ang Google</button>
+        <p id="auth-status" class="auth-status" role="status" aria-live="polite" data-i18n="authChecking">Sinusuri ang Google sign-in…</p>
+      </section>
+    </div>
     <div class="page-shell">
       <header class="topbar">
         <a class="brand" href="/" aria-label="Members Church of God International home">
