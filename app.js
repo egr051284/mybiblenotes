@@ -371,6 +371,32 @@ chapterSelect.addEventListener("change", () => {
 document.querySelector("#prev-chapter").addEventListener("click", () => moveChapter(-1));
 document.querySelector("#next-chapter").addEventListener("click", () => moveChapter(1));
 
+const mcgiPreviewCard = document.querySelector(".mcgi-preview-card");
+const mcgiPreviewToggle = document.querySelector("#mcgi-preview-toggle");
+mcgiPreviewToggle?.addEventListener("click", () => {
+  const expanded = mcgiPreviewCard.classList.toggle("is-expanded");
+  mcgiPreviewToggle.setAttribute("aria-expanded", String(expanded));
+});
+mcgiPreviewCard?.addEventListener("pointerenter", (event) => {
+  if (event.pointerType !== "touch") {
+    mcgiPreviewCard.classList.add("preview-hovered");
+    mcgiPreviewToggle?.setAttribute("aria-expanded", "true");
+  }
+});
+mcgiPreviewCard?.addEventListener("pointerleave", (event) => {
+  if (event.pointerType !== "touch") {
+    mcgiPreviewCard.classList.remove("preview-hovered");
+    mcgiPreviewToggle?.setAttribute("aria-expanded", String(mcgiPreviewCard.classList.contains("is-expanded")));
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && mcgiPreviewCard?.classList.contains("is-expanded")) {
+    mcgiPreviewCard.classList.remove("is-expanded");
+    mcgiPreviewToggle?.setAttribute("aria-expanded", "false");
+    mcgiPreviewToggle?.focus();
+  }
+});
+
 document.querySelectorAll(".view-button").forEach((button) => {
   const active = button.dataset.view === view;
   button.classList.toggle("active", active);
