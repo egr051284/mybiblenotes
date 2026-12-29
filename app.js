@@ -114,7 +114,7 @@ function applyLanguage() {
   document.querySelectorAll("[data-i18n-title]").forEach((element) => { element.title = t(element.dataset.i18nTitle); });
   document.querySelector("#language-select").value = language;
   document.title = "My Personal Notebook";
-  if (books.length) renderPassage();
+  if (books.length) { populateBooks(); renderPassage(); }
   updateReadingProgress();
   renderSessionList();
   renderNotePreview();
@@ -154,7 +154,7 @@ function populateBooks() {
   books.forEach((book, index) => {
     const option = document.createElement("option");
     option.value = String(index);
-    option.textContent = book.n;
+    option.textContent = displayBookName(book);
     bookSelect.append(option);
   });
   bookSelect.value = String(bookIndex);
@@ -194,7 +194,7 @@ function renderPassage() {
   bookSelect.value = String(bookIndex);
   chapterSelect.value = String(chapterIndex);
   passageTitle.replaceChildren();
-  passageTitle.append(document.createTextNode(`${book.n} `));
+  passageTitle.append(document.createTextNode(`${displayBookName(book)} `));
   const chapterNumber = document.createElement("span");
   chapterNumber.textContent = String(chapterIndex + 1);
   passageTitle.append(chapterNumber);
@@ -220,7 +220,7 @@ function renderPassage() {
     versesElement.append(row);
   });
 
-  verseCount.textContent = language === "en" ? `${chapter.length.toLocaleString()} verses · ${book.n} ${chapterIndex + 1}` : `${chapter.length.toLocaleString()} talata · ${book.n} ${chapterIndex + 1}`;
+  verseCount.textContent = language === "en" ? `${chapter.length.toLocaleString()} verses · ${displayBookName(book)} ${chapterIndex + 1}` : `${chapter.length.toLocaleString()} talata · ${displayBookName(book)} ${chapterIndex + 1}`;
   updateLocation();
   requestAnimationFrame(updateReadingProgress);
 }
@@ -271,7 +271,7 @@ function showSearchResults(query) {
   const referenceMatch = normalized.match(/^(.+?)\s+(\d+):(\d+)$/);
   if (referenceMatch) {
     const targetBookName = referenceMatch[1].trim();
-    const targetBookIndex = books.findIndex((book) => book.n.toLocaleLowerCase() === targetBookName);
+    const targetBookIndex = books.indexOf(referenceBookNames().get(targetBookName));
     if (targetBookIndex >= 0) {
       const targetChapter = Number(referenceMatch[2]);
       const targetVerse = Number(referenceMatch[3]);
@@ -334,7 +334,7 @@ function renderSearchResults(results, totalMatches) {
     button.className = "result-item";
     const ref = document.createElement("span");
     ref.className = "result-ref";
-    ref.textContent = `${result.book.n} ${result.chapter}:${result.verse}`;
+    ref.textContent = `${displayBookName(result.book)} ${result.chapter}:${result.verse}`;
     const copy = document.createElement("span");
     copy.className = "result-copy";
     copy.textContent = result.kjv;
@@ -637,7 +637,7 @@ function renderBookmarks() {
     open.type = "button";
     open.className = "bookmark-open";
     const ref = document.createElement("strong");
-    ref.textContent = `★  ${reference}`;
+    ref.textContent = `★  ${displayBookName(book)} ${match[2]}:${match[3]}`;
     const text = document.createElement("span");
     text.textContent = verse[1];
     open.append(ref, text);
@@ -764,6 +764,27 @@ function renderSessionList() {
     button.addEventListener("click", () => openSession(session.id));
     list.append(button);
   }
+}
+
+const filipinoBookNames = {
+  Genesis: "Genesis", Exodus: "Exodo", Leviticus: "Levitico", Numbers: "Mga Bilang", Deuteronomy: "Deuteronomio",
+  Joshua: "Josue", Judges: "Mga Hukom", Ruth: "Ruth", "1 Samuel": "1 Samuel", "2 Samuel": "2 Samuel",
+  "1 Kings": "1 Mga Hari", "2 Kings": "2 Mga Hari", "1 Chronicles": "1 Cronica", "2 Chronicles": "2 Cronica",
+  Ezra: "Esdras", Nehemiah: "Nehemias", Esther: "Ester", Job: "Job", Psalms: "Mga Awit", Proverbs: "Mga Kawikaan",
+  Ecclesiastes: "Mangangaral", "Song of Solomon": "Awit ni Solomon", Isaiah: "Isaias", Jeremiah: "Jeremias",
+  Lamentations: "Panaghoy", Ezekiel: "Ezekiel", Daniel: "Daniel", Hosea: "Oseas", Joel: "Joel", Amos: "Amos",
+  Obadiah: "Obadias", Jonah: "Jonas", Micah: "Mikas", Nahum: "Nahum", Habakkuk: "Habacuc", Zephaniah: "Sofonias",
+  Haggai: "Hagai", Zechariah: "Zacarias", Malachi: "Malakias", Matthew: "Mateo", Mark: "Marcos", Luke: "Lucas",
+  John: "Juan", Acts: "Mga Gawa", Romans: "Roma", "1 Corinthians": "1 Corinto", "2 Corinthians": "2 Corinto",
+  Galatians: "Galacia", Ephesians: "Efeso", Philippians: "Filipos", Colossians: "Colosas",
+  "1 Thessalonians": "1 Tesalonica", "2 Thessalonians": "2 Tesalonica", "1 Timothy": "1 Timoteo",
+  "2 Timothy": "2 Timoteo", Titus: "Tito", Philemon: "Filemon", Hebrews: "Mga Hebreo", James: "Santiago",
+  "1 Peter": "1 Pedro", "2 Peter": "2 Pedro", "1 John": "1 Juan", "2 John": "2 Juan", "3 John": "3 Juan",
+  Jude: "Judas", Revelation: "Apocalipsis"
+};
+
+function displayBookName(book) {
+  return language === "en" ? book.n : filipinoBookNames[book.n] || book.n;
 }
 
 const filipinoBookAliases = {
