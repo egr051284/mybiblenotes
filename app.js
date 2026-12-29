@@ -1,3 +1,12 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+
 const bookSelect = document.querySelector("#book-select");
 const chapterSelect = document.querySelector("#chapter-select");
 const passageTitle = document.querySelector("#passage-title");
@@ -20,6 +29,8 @@ let activeSessionId = null;
 let saveTimer = null;
 let markups = { bookmarks: [], highlights: {} };
 let language = localStorage.getItem("salita-language-v1") || "fil";
+let currentUser = null;
+let cloudSaveTimer = null;
 let readerPreferences = { theme: "classic", fontSize: 15, width: "wide" };
 
 const uiText = {
@@ -44,7 +55,8 @@ const uiText = {
     dateLabel: "PETSA", noteBodyLabel: "MGA TALA",
     noteBodyPlaceholder: "Isulat ang mga napag-usapan…\n\nHalimbawa:\nGenesis 1:1 — aral tungkol sa pasimula ng lahat ng bagay.",
     versePreviewTitle: "Mga talatang nakita sa note", versePreviewSubtitle: "Live preview · Ang Dating Biblia",
-    storageNotice: "Pribado sa browser na ito · awtomatikong sine-save sa device na ginagamit mo",
+    storageNotice: "Pribado sa account mo · awtomatikong sine-save sa cloud",
+    authChecking: "Sinusuri ang Google sign-in…", authTitle: "Magpatuloy sa iyong notebook.", authDescription: "Mag-sign in gamit ang Google para ma-access at ma-save nang pribado ang iyong mga tala.", authGoogle: "Magpatuloy gamit ang Google", authSigningIn: "Binubuksan ang Google sign-in…", authError: "Hindi makapag-sign in. Subukan muli.", authCloudError: "Hindi ma-access ang mga tala. Suriin ang internet connection at subukan muli.", authSignOut: "Mag-sign out",
     bookmarksEyebrow: "AKLATAN · MGA NAKA-IPIT NA TALATA", bookmarksTitle: "Mga bookmark.",
     bookmarksDescription: "Madaling balikan ang mga talatang minarkahan mo habang nagbabasa.",
     translationsLabel: "Mga salin:", footerNote: "Public-domain text editions. Ginawa para sa personal na pagbabasa at paghahambing.",
@@ -81,7 +93,8 @@ const uiText = {
     dateLabel: "DATE", noteBodyLabel: "NOTES",
     noteBodyPlaceholder: "Write down what was discussed…\n\nExample:\nGenesis 1:1 — a lesson about the beginning of all things.",
     versePreviewTitle: "Verses in this note", versePreviewSubtitle: "Live preview · Ang Dating Biblia",
-    storageNotice: "Private to this browser · saved automatically on this device",
+    storageNotice: "Private to your account · saved securely to the cloud",
+    authChecking: "Checking Google sign-in…", authTitle: "Continue to your notebook.", authDescription: "Sign in with Google to access and save your notes privately to your account.", authGoogle: "Continue with Google", authSigningIn: "Opening Google sign-in…", authError: "Could not sign in. Please try again.", authCloudError: "Could not load your notes. Check your connection and try again.", authSignOut: "Sign out",
     bookmarksEyebrow: "LIBRARY · SAVED VERSES", bookmarksTitle: "Bookmarks.",
     bookmarksDescription: "Return to verses you marked while reading.",
     translationsLabel: "Translations:", footerNote: "Public-domain text editions. Made for personal reading and comparison.",
@@ -114,6 +127,8 @@ function applyLanguage() {
   document.querySelectorAll("[data-i18n-title]").forEach((element) => { element.title = t(element.dataset.i18nTitle); });
   document.querySelector("#language-select").value = language;
   document.title = "My Personal Notebook";
+  const signOutButton = document.querySelector("#sign-out");
+  if (signOutButton) signOutButton.textContent = t("authSignOut");
   if (books.length) { populateBooks(); renderPassage(); }
   updateReadingProgress();
   renderSessionList();
@@ -572,8 +587,193 @@ function setAppView(viewName) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function userCacheKey(uid) {
+  return `salita-notebook-cache-${uid}`;
+}
+
+function saveNotebookCache() {
+  if (!currentUser) return;
+  try {
+    localStorage.setItem(userCacheKey(currentUser.uid), JSON.stringify({ sessions, markups, updatedAt: Date.now() }));
+  } catch (error) {
+    const status = document.querySelector("#save-status");
+    if (status) status.textContent = t("storageFull");
+  }
+}
+
 function persistMarkups() {
-  localStorage.setItem("salita-markups-v1", JSON.stringify(markups));
+  if (!currentUser) return;
+  saveNotebookCache();
+  setDoc(doc(db, "users", currentUser.uid, "private", "settings"), { markups, updatedAt: Date.now() }, { merge: true })
+    .catch((error) => {
+      console.error("Could not sync bookmarks or highlights", error);
+      const status = document.querySelector("#save-status");
+      if (status) status.textContent = t("authCloudError");
+    });
+}
+
+function queueSessionCloudSave(session) {
+  if (!currentUser || !session) return;
+  const uid = currentUser.uid;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(async () => {
+    try {
+      await setDoc(doc(db, "users", uid, "sessions", session.id), session);
+      const status = document.querySelector("#save-status");
+      if (status) status.textContent = t("savedHere");
+    } catch (error) {
+      console.error("Could not sync notebook note", error);
+      const status = document.querySelector("#save-status");
+      if (status) status.textContent = t("authCloudError");
+    }
+  }, 400);
+}
+
+async function deleteCloudSession(id) {
+  if (!currentUser || !id) return;
+  try {
+    await deleteDoc(doc(db, "users", currentUser.uid, "sessions", id));
+  } catch (error) {
+    console.error("Could not delete cloud note", error);
+    const status = document.querySelector("#save-status");
+    if (status) status.textContent = t("authCloudError");
+  }
+}
+
+async function writeNotebookToCloud(user, notebook) {
+  const sessionsRef = collection(db, "users", user.uid, "sessions");
+  const remoteSessions = await getDocs(sessionsRef);
+  const desiredIds = new Set(notebook.sessions.map((session) => session.id));
+  const writes = notebook.sessions.map((session) => setDoc(doc(db, "users", user.uid, "sessions", session.id), session));
+  const removals = remoteSessions.docs.filter((item) => !desiredIds.has(item.id)).map((item) => deleteDoc(item.ref));
+  writes.push(setDoc(doc(db, "users", user.uid, "private", "settings"), { markups: notebook.markups, updatedAt: Date.now() }, { merge: true }));
+  await Promise.all([...writes, ...removals]);
+}
+
+async function loadUserNotebook(user) {
+  const cacheRaw = localStorage.getItem(userCacheKey(user.uid));
+  let cache = null;
+  try { cache = cacheRaw ? JSON.parse(cacheRaw) : null; } catch {}
+  const sessionsSnapshot = await getDocs(collection(db, "users", user.uid, "sessions"));
+  const settingsSnapshot = await getDoc(doc(db, "users", user.uid, "private", "settings"));
+  const cloudSessions = sessionsSnapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
+  const cloudMarkups = settingsSnapshot.exists() && settingsSnapshot.data().markups ? settingsSnapshot.data().markups : { bookmarks: [], highlights: {} };
+  const hasCloudData = cloudSessions.length > 0 || settingsSnapshot.exists();
+  const cachedSessions = cache && Array.isArray(cache.sessions) ? cache.sessions : [];
+  const cachedMarkups = cache && cache.markups ? cache.markups : { bookmarks: [], highlights: {} };
+  let legacySessions = [];
+  let legacyMarkups = { bookmarks: [], highlights: {} };
+  try {
+    const parsed = JSON.parse(localStorage.getItem("salita-notes-v1") || "[]");
+    if (Array.isArray(parsed)) legacySessions = parsed;
+  } catch {}
+  try {
+    const parsed = JSON.parse(localStorage.getItem("salita-markups-v1") || "{}");
+    if (Array.isArray(parsed.bookmarks) && parsed.highlights && typeof parsed.highlights === "object") legacyMarkups = parsed;
+  } catch {}
+
+  if (hasCloudData) {
+    const cloudUpdatedAt = Math.max(settingsSnapshot.data()?.updatedAt || 0, ...cloudSessions.map((session) => Number(session.updatedAt) || 0));
+    if (cache && Number(cache.updatedAt) > cloudUpdatedAt) {
+      sessions = cachedSessions;
+      markups = cachedMarkups;
+      await writeNotebookToCloud(user, { sessions, markups });
+    } else {
+      sessions = cloudSessions.sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+      markups = cloudMarkups;
+    }
+  } else if (cache) {
+    sessions = cachedSessions;
+    markups = cachedMarkups;
+    await writeNotebookToCloud(user, { sessions, markups });
+  } else {
+    sessions = legacySessions;
+    markups = legacyMarkups;
+    if (sessions.length || markups.bookmarks.length || Object.keys(markups.highlights).length) {
+      await writeNotebookToCloud(user, { sessions, markups });
+      localStorage.removeItem("salita-notes-v1");
+      localStorage.removeItem("salita-markups-v1");
+    }
+  }
+
+  saveNotebookCache();
+  activeSessionId = sessions.some((session) => session.id === activeSessionId) ? activeSessionId : sessions[0]?.id || null;
+  renderSessionList();
+  openSession(activeSessionId);
+  renderBookmarks();
+}
+
+function authErrorMessage(error) {
+  if (error?.code === "auth/unauthorized-domain") {
+    return language === "en"
+      ? "This site is not yet approved for Google sign-in. Please try again later."
+      : "Hindi pa awtorisado ang domain ng site para sa Google sign-in. Subukan muli mamaya.";
+  }
+  return t("authError");
+}
+
+function initFirebaseAuth() {
+  const gate = document.querySelector("#auth-gate");
+  const signInButton = document.querySelector("#google-sign-in");
+  const status = document.querySelector("#auth-status");
+  const accountControls = document.querySelector("#account-controls");
+  const accountName = document.querySelector("#account-name");
+  if (!gate || !signInButton) return;
+
+  signInButton.addEventListener("click", async () => {
+    signInButton.disabled = true;
+    if (status) status.textContent = t("authSigningIn");
+    const provider = new GoogleAuthProvider();
+    try {
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) await signInWithRedirect(auth, provider);
+      else await signInWithPopup(auth, provider);
+    } catch (error) {
+      console.error("Google sign-in failed", error);
+      signInButton.disabled = false;
+      if (status) status.textContent = authErrorMessage(error);
+    }
+  });
+
+  document.querySelector("#sign-out")?.addEventListener("click", async () => {
+    try { await signOut(auth); } catch (error) { console.error("Could not sign out", error); }
+  });
+
+  getRedirectResult(auth).catch((error) => {
+    console.error("Google sign-in redirect failed", error);
+    if (status) status.textContent = authErrorMessage(error);
+    signInButton.disabled = false;
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    if (!user) {
+      gate.hidden = false;
+      signInButton.disabled = false;
+      if (status) status.textContent = t("authDescription");
+      if (accountControls) accountControls.hidden = true;
+      sessions = [];
+      markups = { bookmarks: [], highlights: {} };
+      activeSessionId = null;
+      renderSessionList();
+      openSession();
+      renderBookmarks();
+      return;
+    }
+
+    signInButton.disabled = true;
+    if (status) status.textContent = t("authChecking");
+    try {
+      await loadUserNotebook(user);
+      if (accountName) accountName.textContent = user.displayName || user.email || "";
+      if (accountControls) accountControls.hidden = false;
+      gate.hidden = true;
+    } catch (error) {
+      console.error("Could not load the user's notebook", error);
+      if (status) status.textContent = t("authCloudError");
+      signInButton.disabled = false;
+      gate.hidden = false;
+    }
+  });
 }
 
 function makeVerseActions(reference, highlightColor) {
@@ -665,14 +865,10 @@ function renderBookmarks() {
 }
 
 function persistSessions() {
-  try {
-    localStorage.setItem("salita-notes-v1", JSON.stringify(sessions));
-    const status = document.querySelector("#save-status");
-    if (status) status.textContent = t("savedHere");
-  } catch (error) {
-    const status = document.querySelector("#save-status");
-    if (status) status.textContent = t("storageFull");
-  }
+  saveNotebookCache();
+  const status = document.querySelector("#save-status");
+  if (status) status.textContent = t("savedHere");
+  queueSessionCloudSave(sessions.find((session) => session.id === activeSessionId));
 }
 
 function createSession() {
@@ -680,9 +876,9 @@ function createSession() {
   const id = `${date.getTime()}-${Math.random().toString(36).slice(2, 7)}`;
   const session = { id, title: t("newSessionTitle"), date: localDateString(date), body: "", updatedAt: date.getTime() };
   sessions.unshift(session);
-  persistSessions();
   renderSessionList();
   openSession(id);
+  persistSessions();
   setAppView("notes");
   document.querySelector("#note-title").focus();
   document.querySelector("#note-title").select();
@@ -730,9 +926,11 @@ function updateActiveNote() {
 
 function deleteActiveSession() {
   if (!activeSessionId) return;
-  sessions = sessions.filter((session) => session.id !== activeSessionId);
+  const deletedId = activeSessionId;
+  sessions = sessions.filter((session) => session.id !== deletedId);
   activeSessionId = null;
-  persistSessions();
+  saveNotebookCache();
+  deleteCloudSession(deletedId);
   renderSessionList();
   openSession(sessions[0]?.id);
 }
@@ -1036,4 +1234,5 @@ document.querySelector("#ambient-music-volume")?.addEventListener("input", (even
 });
 
 initNotebook();
+initFirebaseAuth();
 
