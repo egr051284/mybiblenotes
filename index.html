@@ -169,9 +169,13 @@
               <div class="note-title-row"><input id="note-title" class="note-title" type="text" maxlength="100" placeholder="Pamagat ng session" aria-label="Pamagat ng session" data-i18n-placeholder="noteTitlePlaceholder" /><button id="delete-session" class="delete-session" type="button" data-i18n="deleteNote">Burahin</button></div>
               <div class="note-meta-row"><label for="note-date" data-i18n="dateLabel">PETSA</label><input id="note-date" type="date" /><span id="save-status" role="status">Naka-save sa device na ito</span></div>
               <label class="note-body-label" for="note-body" data-i18n="noteBodyLabel">MGA TALA</label>
-              <textarea id="note-body" class="note-body" placeholder="Isulat ang mga napag-usapan…&#10;&#10;Halimbawa:&#10;Genesis 1:1 — aral tungkol sa pasimula ng lahat ng bagay." data-i18n-placeholder="noteBodyPlaceholder"></textarea>
-              <div class="verse-preview-head"><span class="live-dot"></span><h2 data-i18n="versePreviewTitle">Mga talatang nakita sa note</h2><span data-i18n="versePreviewSubtitle">Live preview · Ang Dating Biblia</span></div>
-              <div id="note-preview" class="note-preview"><p class="preview-empty">Lalabas dito ang talata kapag naglagay ka ng reference gaya ng Genesis 1:1.</p></div>
+              <div class="note-writing-layout">
+                <textarea id="note-body" class="note-body" placeholder="Isulat ang mga napag-usapan…&#10;&#10;Halimbawa:&#10;Genesis 1:1 — aral tungkol sa pasimula ng lahat ng bagay." data-i18n-placeholder="noteBodyPlaceholder"></textarea>
+                <aside class="note-verse-panel" aria-label="Verse preview">
+                  <div class="verse-preview-head"><span class="live-dot"></span><h2 data-i18n="versePreviewTitle">Mga talatang nakita sa note</h2><span data-i18n="versePreviewSubtitle">Live preview · Ang Dating Biblia</span></div>
+                  <div id="note-preview" class="note-preview"><p class="preview-empty">Lalabas dito ang talata kapag naglagay ka ng reference gaya ng Genesis 1:1.</p></div>
+                </aside>
+              </div>
             </div>
           </section>
         </div>
