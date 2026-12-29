@@ -213,7 +213,11 @@ select { border: 0; background: transparent; color: var(--ink); font-weight: 600
 .bookmark-empty p { font-size: 13px; line-height: 1.7; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 
+@media (min-width: 900px) {
+  .auth-gate { place-items: center start; padding-left: clamp(56px, 11vw, 180px); }
+}
 @media (max-width: 760px) {
+  .auth-gate { padding: 16px; background-position: 61% center; }
   .page-shell { padding: 0 18px; }
   .topbar { height: auto; min-height: 68px; flex-wrap: wrap; gap: 8px; padding: 9px 0; }
   .brand { gap: 9px; }
@@ -1131,9 +1135,9 @@ body.reader-mode .reader-sticky-controls .reading-progress {
 .account-name { max-width: 130px; overflow: hidden; color: #aeb9ad; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .sign-out-button { padding: 7px 9px; border: 1px solid #3d463f; border-radius: 6px; background: #202622; color: #d8dfd6; font-size: 10px; }
 .sign-out-button:hover { border-color: #c8a466; color: #fff2d8; }
-.auth-gate { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 24px; background: rgba(13, 17, 15, .94); backdrop-filter: blur(14px); }
+.auth-gate { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 24px; background: linear-gradient(90deg, rgba(8, 13, 10, .68), rgba(8, 13, 10, .36) 52%, rgba(8, 13, 10, .62)), url('/auth-reading.svg') center / cover no-repeat; }
 .auth-gate[hidden] { display: none; }
-.auth-card { width: min(100%, 440px); padding: 34px; border: 1px solid #3b463e; border-radius: 16px; background: linear-gradient(145deg, #202824, #171c19); box-shadow: 0 24px 80px rgba(0, 0, 0, .5); color: #e8eee6; text-align: center; }
+.auth-card { width: min(100%, 440px); padding: 34px; border: 1px solid rgba(218, 197, 151, .28); border-radius: 16px; background: linear-gradient(145deg, rgba(32, 40, 36, .88), rgba(23, 28, 25, .91)); box-shadow: 0 24px 80px rgba(0, 0, 0, .5); backdrop-filter: blur(10px); color: #e8eee6; text-align: center; }
 .auth-mark { display: grid; width: 48px; height: 48px; place-items: center; margin: 0 auto 20px; border: 1px solid #947641; border-radius: 50%; color: #e3bd72; font-size: 23px; }
 .auth-card .eyebrow { margin: 0 0 11px; color: #d5af69; font-size: 9px; letter-spacing: 2px; }
 .auth-card h1 { margin: 0; color: #f0eee5; font-family: "Playfair Display", Georgia, serif; font-size: clamp(26px, 6vw, 36px); line-height: 1.15; }
