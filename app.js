@@ -766,12 +766,30 @@ function renderSessionList() {
   }
 }
 
-function referencePattern() {
-  if (!books.length) return null;
-  const names = books.map((book) => book.n).sort((a, b) => b.length - a.length).map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  return new RegExp(`(?<![\\p{L}\\p{N}])(${names.join("|")})\\s+(\\d+):(\\d+)(?:-(\\d+))?(?!\\d)`, "giu");
+const filipinoBookAliases = {
+  Exodus: ["Exodo"], Leviticus: ["Levitico"], Numbers: ["Mga Bilang"], Deuteronomy: ["Deuteronomio"],
+  Joshua: ["Josue"], Judges: ["Mga Hukom"], Ruth: ["Ruth"], "1 Samuel": ["1 Samuel"], "2 Samuel": ["2 Samuel"],
+  "1 Kings": ["1 Mga Hari", "1 Hari"], "2 Kings": ["2 Mga Hari", "2 Hari"], "1 Chronicles": ["1 Cronica"], "2 Chronicles": ["2 Cronica"],
+  Ezra: ["Esdras"], Nehemiah: ["Nehemias"], Esther: ["Ester"], Psalms: ["Mga Awit", "Salmo", "Mga Salmo"], Proverbs: ["Mga Kawikaan"],
+  Ecclesiastes: ["Mangangaral"], "Song of Solomon": ["Awit ni Solomon", "Awit ng mga Awit"], Isaiah: ["Isaias"], Jeremiah: ["Jeremias"],
+  Lamentations: ["Panaghoy"], Ezekiel: ["Ezekiel"], Daniel: ["Daniel"], Hosea: ["Oseas"], Joel: ["Joel"], Amos: ["Amos"], Obadiah: ["Obadias"],
+  Jonah: ["Jonas"], Micah: ["Mikas"], Nahum: ["Nahum"], Habakkuk: ["Habacuc"], Zephaniah: ["Sofonias"], Haggai: ["Hagai"], Zechariah: ["Zacarias"], Malachi: ["Malakias"],
+  Matthew: ["Mateo"], Mark: ["Marcos"], Luke: ["Lucas"], John: ["Juan"], Acts: ["Mga Gawa", "Gawa"], Romans: ["Roma"],
+  "1 Corinthians": ["1 Corinto"], "2 Corinthians": ["2 Corinto"], Galatians: ["Galacia"], Ephesians: ["Efeso"], Philippians: ["Filipos"],
+  Colossians: ["Colosas"], "1 Thessalonians": ["1 Tesalonica"], "2 Thessalonians": ["2 Tesalonica"], "1 Timothy": ["1 Timoteo"],
+  "2 Timothy": ["2 Timoteo"], Titus: ["Tito"], Philemon: ["Filemon"], Hebrews: ["Mga Hebreo", "Hebreo"], James: ["Santiago"],
+  "1 Peter": ["1 Pedro"], "2 Peter": ["2 Pedro"], "1 John": ["1 Juan"], "2 John": ["2 Juan"], "3 John": ["3 Juan"], Jude: ["Judas"], Revelation: ["Apocalipsis"]
+};
+
+function referenceBookNames() {
+  return new Map(books.flatMap((book) => [[book.n.toLocaleLowerCase(), book], ...(filipinoBookAliases[book.n] || []).map((alias) => [alias.toLocaleLowerCase(), book])]));
 }
 
+function referencePattern() {
+  if (!books.length) return null;
+  const names = [...referenceBookNames().keys()].sort((a, b) => b.length - a.length).map((name) => name.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&"));
+  return new RegExp(`(?<![\\p{L}\\p{N}])(${names.join("|")})\\s+(\\d+):(\\d+)(?:-(\\d+))?(?!\\d)`, "giu");
+}
 function renderNotePreview() {
   const preview = document.querySelector("#note-preview");
   if (!preview) return;
@@ -788,8 +806,9 @@ function renderNotePreview() {
   if (!pattern) return;
   const matches = [...body.matchAll(pattern)].slice(0, 40);
   let count = 0;
+  const bookNames = referenceBookNames();
   for (const match of matches) {
-    const book = books.find((item) => item.n.toLocaleLowerCase() === match[1].toLocaleLowerCase());
+    const book = bookNames.get(match[1].toLocaleLowerCase());
     const chapterNumber = Number(match[2]);
     const firstVerse = Number(match[3]);
     const lastVerse = Number(match[4] || match[3]);
